@@ -2,7 +2,7 @@
 
 ## 1. Convert repo to a trmnlp plugin project
 
-- [x] 1.1 Add `.trmnlp.yml` (watch `src` and `.trmnlp.yml`) and copy the `bin/trmnlp` launcher from the upstream template; update `.gitignore` to ignore `_build/` and `report/`; verify `bin/trmnlp version` succeeds using a local gem or the Docker fallback.
+- [x] 1.1 Add `.trmnlp.yml` (watch `src` and `.trmnlp.yml`) and a self-contained `bin/trmnlp` launcher with a pinned image and nerdctl/docker fallback; update `.gitignore` to ignore `_build/` and `report/`; verify `bin/trmnlp version` succeeds using a local gem or the container fallback.
 - [x] 1.2 Create `src/full.liquid` from the current full-screen markup with the new API bindings (`station.name`, `station.water`, `station.location.km`, `water_level.observations`) and inline title bar matching hosted `markup_full`; add `src/settings.yml` with polling strategy, the new summary URL, `polling_verb: get`, `framework_version: 2.3.7`, `refresh_interval: 360`, no dark mode, and no screen padding; verify `bin/trmnlp lint` passes and grep finds no legacy field names or Fermyon URL.
 - [x] 1.3 Remove superseded `templates/`, `static/station.html`, `package.json`, and `package-lock.json`; update root `Taskfile.yml` to drop the `templates/Taskfile.yml` include and define `dev`, `build`, `lint`, and `test` tasks wrapping `bin/trmnlp`; verify `task lint` and `task build` succeed.
 
