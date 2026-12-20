@@ -1,36 +1,45 @@
 <div class="layout layout--col gap--xsmall">
+  <div class="item">
+    <div class="meta"></div>
+    <div class="content">
+      <span class="title lg:title--large" data-clamp="2">{{ station.name }}</span>
+      <span class="label lg:label--large" data-clamp="1">{{ station.water }}</span>
+    </div>
+  </div>
+
   <div class="grid grid--cols-1 landscape:grid--cols-2">
-    <div class="item">
+    {% if water_level.latest %}
+    <div class="item landscape:col--span-2">
       <div class="meta"></div>
       <div class="content">
-        <span class="value value--small lg:value--base value--tnums" data-clamp="1">{{ station.name }}</span>
-        <span class="label" data-clamp="1">{{ station.water }}</span>
+        <span class="value value--small lg:landscape:value--base lg:portrait:value--large value--tnums" data-value-format="true">{{ water_level.latest.value }}</span>
+        <span class="label lg:label--large">cm, current level</span>
       </div>
     </div>
 
     <div class="item">
       <div class="meta"></div>
       <div class="content">
-        <span class="value value--small lg:value--base value--tnums" data-value-format="true">{{ water_level.latest.value }}</span>
-        <span class="label">cm, current level</span>
+        <span class="value value--xsmall lg:landscape:value--base lg:portrait:value--large value--tnums" data-value-format="true">{{ water_level.trend.p1d.value }}</span>
+        <span class="label lg:label--large">cm, 1d</span>
       </div>
     </div>
 
     <div class="item">
       <div class="meta"></div>
       <div class="content">
-        <span class="value value--xsmall lg:value--small value--tnums" data-value-format="true">{{ water_level.trend.p1d.value }}</span>
-        <span class="label">cm, 1d</span>
+        <span class="value value--xsmall lg:landscape:value--base lg:portrait:value--large value--tnums" data-value-format="true">{{ water_level.trend.p3d.value }}</span>
+        <span class="label lg:label--large">cm, 3d</span>
       </div>
     </div>
-
+    {% else %}
     <div class="item">
       <div class="meta"></div>
       <div class="content">
-        <span class="value value--xsmall lg:value--small value--tnums" data-value-format="true">{{ water_level.trend.p3d.value }}</span>
-        <span class="label">cm, 3d</span>
+        <span class="description">No current reading available for this station.</span>
       </div>
     </div>
+    {% endif %}
   </div>
 </div>
 

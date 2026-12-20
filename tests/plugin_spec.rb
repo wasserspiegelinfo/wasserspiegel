@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require 'json'
+require 'time'
+
 RSpec.describe 'Wasserspiegel' do
   let(:summary_url) { 'https://api.wasserspiegel.info/api/v1/stations/rhein-mannheim/summary?period=P10D' }
   let(:observations) do
@@ -76,6 +79,53 @@ RSpec.describe 'Wasserspiegel' do
 
     expect(screen).to have_text('MANNHEIM')
     expect(screen).to have_a_mock_for_every_request
+  end
+
+  it 'renders a clear message when the station has no current reading' do
+    empty = summary.merge(
+      water_level: summary[:water_level].merge(latest: nil, trend: {}, observations: [])
+    )
+    mocks = { summary_url => { json: empty } }
+
+    %w[full half_horizontal half_vertical quadrant].each do |view|
+      screen = trmnl.render(view: view, device: 'og_plus', mocks: mocks)
+      expect(screen).to have_text('No current reading available')
+      expect(screen).to have_no_overflow
+      expect(screen).to have_no_leaked_text
+      expect(screen).to have_no_problems
+    end
+  end
+
+  it 'downsamples large observation histories to hourly points' do
+    start = Time.utc(2026, 12, 10, 0, 0, 0)
+    observations = Array.new(14_400) do |i|
+      { timestamp: (start + i * 60).utc.iso8601, value: 100.0 + i * 0.001, unit: 'cm' }
+    end
+    large = summary.merge(
+      water_level: summary[:water_level].merge(observations: observations)
+    )
+    run = trmnl.transform(device: 'og_plus', mocks: { summary_url => { json: large } })
+
+    expect(run.error).to be_nil
+    expect(run.data.dig('water_level', 'observations').length).to be <= 241
+    expect(JSON.generate(run.data.except('trmnl')).bytesize).to be < 100 * 1024
+  end
+
+  it 'renders long station names without cut text' do
+    long_name = summary.merge(
+      station: summary[:station].merge(
+        name: 'FRIEDRICHSTADT STRASSENBRÜCKE',
+        water: 'EIDER'
+      )
+    )
+    mocks = { summary_url => { json: long_name } }
+
+    %w[full half_horizontal half_vertical quadrant].each do |view|
+      screen = trmnl.render(view: view, device: 'og_plus', mocks: mocks)
+      expect(screen).to have_no_cut_text
+      expect(screen).to have_no_overflow
+      expect(screen).to have_no_problems
+    end
   end
 
   it 'renders the current level when trends are missing' do

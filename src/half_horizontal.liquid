@@ -3,34 +3,43 @@
     <div class="item">
       <div class="meta"></div>
       <div class="content">
-        <span class="value value--xsmall lg:value--base value--tnums" data-clamp="1">{{ station.name }}</span>
-        <span class="label" data-clamp="1">{{ station.water }}</span>
+        <span class="title lg:title--large" data-clamp="2">{{ station.name }}</span>
+        <span class="label lg:label--large" data-clamp="1">{{ station.water }}</span>
       </div>
     </div>
 
     <div class="item">
       <div class="meta"></div>
       <div class="content">
-        <span class="value value--xsmall lg:value--base value--tnums" data-value-format="true">{{ station.location.km }}</span>
-        <span class="label">km</span>
+        <span class="value value--xsmall lg:value--large value--tnums" data-value-format="true">{{ station.location.km }}</span>
+        <span class="label lg:label--large">km</span>
+      </div>
+    </div>
+
+    {% if water_level.latest %}
+    <div class="item">
+      <div class="meta"></div>
+      <div class="content">
+        <span class="value value--xsmall lg:value--large value--tnums" data-value-format="true">{{ water_level.latest.value }}</span>
+        <span class="label lg:label--large">cm, level</span>
       </div>
     </div>
 
     <div class="item">
       <div class="meta"></div>
       <div class="content">
-        <span class="value value--xsmall lg:value--base value--tnums" data-value-format="true">{{ water_level.latest.value }}</span>
-        <span class="label">cm, level</span>
+        <span class="value value--xsmall lg:value--large value--tnums" data-value-format="true">{{ water_level.trend.p1d.value }}</span>
+        <span class="label lg:label--large">cm, 1d</span>
       </div>
     </div>
-
-    <div class="item">
+    {% else %}
+    <div class="item col--span-2">
       <div class="meta"></div>
       <div class="content">
-        <span class="value value--xsmall lg:value--base value--tnums" data-value-format="true">{{ water_level.trend.p1d.value }}</span>
-        <span class="label">cm, 1d</span>
+        <span class="description">No current reading available for this station.</span>
       </div>
     </div>
+    {% endif %}
   </div>
 </div>
 

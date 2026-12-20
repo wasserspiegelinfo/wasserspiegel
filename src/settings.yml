@@ -4,6 +4,7 @@ no_screen_padding: 'no'
 dark_mode: 'no'
 static_data: ''
 polling_verb: get
+serverless_language: node
 framework_version: 3.4.7
 polling_url: https://api.wasserspiegel.info/api/v1/stations/{{ station_id }}/summary?period=P10D
 polling_headers: ''

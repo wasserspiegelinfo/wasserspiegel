@@ -1,4 +1,4 @@
-<div class="layout layout--col gap--space-between">
+<div class="layout layout--col gap">
   <div class="grid">
     <div class="row">
       <div class="grid">
@@ -6,13 +6,12 @@
           <div class="meta"></div>
           <div class="content">
             <span
-              class="value value--base value--tnums"
+              class="value value--base lg:value--large value--tnums"
               data-value-type="string"
-              data-clamp="1"
             >
               {{ station.name }}
             </span>
-            <span class="label" data-clamp="1">{{ station.water }}</span>
+            <span class="label lg:label--large" data-clamp="1">{{ station.water }}</span>
           </div>
         </div>
 
@@ -20,17 +19,15 @@
           <div class="meta"></div>
           <div class="content">
             <span
-              class="value value--small portrait:value--xsmall value--tnums"
+              class="value value--xsmall lg:value--base value--tnums"
               data-value-format="true"
               style="white-space: nowrap"
             >
               {{ station.location.km }}
             </span>
-            <span class="label">KM from source</span>
+            <span class="label lg:label--large">KM from source</span>
           </div>
         </div>
-
-
       </div>
     </div>
   </div>
@@ -40,18 +37,19 @@
   <div class="grid">
     <div class="row">
       <div class="grid">
+        {% if water_level.latest %}
         <div class="item col--span-2">
           <div class="meta"></div>
           <div class="content">
             <span
-              class="value value--tnums"
+              class="value lg:value--xxlarge value--tnums"
               data-value-type="number"
               data-value-format="true"
               style="white-space: nowrap"
             >
               {{ water_level.latest.value }}
             </span>
-            <span class="label">cm, current level</span>
+            <span class="label lg:label--large">cm, current level</span>
           </div>
         </div>
 
@@ -59,14 +57,14 @@
           <div class="meta"></div>
           <div class="content">
             <span
-              class="value value--small portrait:value--xsmall value--tnums"
+              class="value value--xsmall lg:value--base value--tnums"
               data-value-type="number"
               data-value-format="true"
               style="white-space: nowrap"
             >
               {{ water_level.trend.p1d.value }}
             </span>
-            <span class="label">cm, 1day change</span>
+            <span class="label lg:label--large">cm, 1day change</span>
           </div>
         </div>
 
@@ -74,26 +72,35 @@
           <div class="meta"></div>
           <div class="content">
             <span
-              class="value value--xsmall value--tnums"
+              class="value value--xsmall lg:value--base value--tnums"
               data-value-type="number"
               data-value-format="true"
             >
               <div class="w--14 h--1.5 mb--2 bg--gray-45"></div>
               {{ water_level.trend.p3d.value }}
             </span>
-            <span class="label">cm, 3day change</span>
+            <span class="label lg:label--large">cm, 3day change</span>
           </div>
         </div>
+        {% else %}
+        <div class="item col--span-4">
+          <div class="meta"></div>
+          <div class="content">
+            <span class="description">No current reading available for this station.</span>
+          </div>
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>
 
+  {% if water_level.observations and water_level.observations.size > 0 %}
   <script src="https://trmnl.com/js/highcharts/12.3.0/highcharts.js"></script>
   <script src="https://trmnl.com/js/highcharts/12.3.0/highcharts-more.js"></script>
   <script src="https://trmnl.com/js/highcharts/12.3.0/pattern-fill.js"></script>
 
   {% assign chart_id = "chart" | append_random %}
-  <div id="{{ chart_id }}" class="w--full grow mb--1"></div>
+  <div id="{{ chart_id }}" class="w--full grow h--min-0 mb--2"></div>
 
   <script type="text/javascript">
     var data = [
@@ -188,6 +195,14 @@
       });
     });
   </script>
+  {% else %}
+  <div class="item">
+    <div class="meta"></div>
+    <div class="content">
+      <span class="description">No observation history available for this station.</span>
+    </div>
+  </div>
+  {% endif %}
 </div>
 
 {% render "title_bar", title: trmnl.plugin_settings.instance_name, instance: station.water %}

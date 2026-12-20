@@ -2,34 +2,43 @@
   <div class="item">
     <div class="meta"></div>
     <div class="content">
-      <span class="value value--small value--tnums" data-clamp="1">{{ station.name }}</span>
-      <span class="label" data-clamp="1">{{ station.water }} · {{ station.location.km }} km</span>
+      <span class="title lg:title--large" data-clamp="2">{{ station.name }}</span>
+      <span class="label lg:label--large" data-clamp="1">{{ station.water }} · {{ station.location.km }} km</span>
+    </div>
+  </div>
+
+  {% if water_level.latest %}
+  <div class="item">
+    <div class="meta"></div>
+    <div class="content">
+      <span class="value value--base lg:value--xxlarge value--tnums" data-value-format="true">{{ water_level.latest.value }}</span>
+      <span class="label lg:label--large">cm, current level</span>
     </div>
   </div>
 
   <div class="item">
     <div class="meta"></div>
     <div class="content">
-      <span class="value value--base value--tnums" data-value-format="true">{{ water_level.latest.value }}</span>
-      <span class="label">cm, current level</span>
+      <span class="value value--xsmall lg:value--large value--tnums" data-value-format="true">{{ water_level.trend.p1d.value }}</span>
+      <span class="label lg:label--large">cm, 1day change</span>
     </div>
   </div>
 
   <div class="item">
     <div class="meta"></div>
     <div class="content">
-      <span class="value value--xsmall value--tnums" data-value-format="true">{{ water_level.trend.p1d.value }}</span>
-      <span class="label">cm, 1day change</span>
+      <span class="value value--xsmall lg:value--large value--tnums" data-value-format="true">{{ water_level.trend.p3d.value }}</span>
+      <span class="label lg:label--large">cm, 3day change</span>
     </div>
   </div>
-
+  {% else %}
   <div class="item">
     <div class="meta"></div>
     <div class="content">
-      <span class="value value--xsmall value--tnums" data-value-format="true">{{ water_level.trend.p3d.value }}</span>
-      <span class="label">cm, 3day change</span>
+      <span class="description">No current reading available for this station.</span>
     </div>
   </div>
+  {% endif %}
 </div>
 
 {% render "title_bar", title: trmnl.plugin_settings.instance_name, instance: station.water %}
