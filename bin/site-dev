@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { readFile, stat } from "node:fs/promises";
+import { createServer } from "node:http";
+import { extname, join, normalize, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const rootDir = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const siteDir = join(rootDir, "_build", "site");
+const workerDir = join(rootDir, "worker");
+const workerPort = 8787;
+const sitePort = 8788;
+
+const mimeTypes = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+const localCf = join(workerDir, "node_modules", ".bin", "cf");
+const cfCommand = existsSync(localCf) ? localCf : "cf";
+
+let worker;
+let server;
+let stopping = false;
+let workerExited = false;
+let desiredExitCode = 0;
+
+function shutdown(exitCode = 0) {
+  if (stopping) return;
+  stopping = true;
+  desiredExitCode = exitCode;
+  server?.close();
+  if (worker && !workerExited) {
+    try {
+      if (process.platform === "win32") {
+        worker.kill("SIGTERM");
+      } else {
+        process.kill(-worker.pid, "SIGTERM");
+      }
+    } catch {
+      worker.kill("SIGTERM");
+    }
+  }
+  setTimeout(() => process.exit(exitCode), 1500).unref();
+  if (!worker || workerExited) process.exit(exitCode);
+}
+
+process.on("SIGINT", () => shutdown(0));
+process.on("SIGTERM", () => shutdown(0));
+
+function waitForWorker() {
+  const deadline = Date.now() + 30000;
+  return new Promise((resolveReady, rejectReady) => {
+    const attempt = async () => {
+      if (workerExited) {
+        rejectReady(new Error("The preview Worker exited before it became ready."));
+        return;
+      }
+      try {
+        const response = await fetch(`http://localhost:${workerPort}/api/preview`, {
+          signal: AbortSignal.timeout(1000),
+        });
+        await response.arrayBuffer();
+        resolveReady();
+        return;
+      } catch {
+        if (Date.now() >= deadline) {
+          rejectReady(new Error("Timed out waiting for the preview Worker on port 8787."));
+          return;
+        }
+        setTimeout(attempt, 300);
+      }
+    };
+    attempt();
+  });
+}
+
+async function proxyPreview(req, res, requestUrl) {
+  const upstream = await fetch(`http://localhost:${workerPort}${requestUrl.pathname}${requestUrl.search}`, {
+    method: req.method,
+    headers: { accept: req.headers.accept ?? "application/json" },
+  });
+  const headers = {
+    "content-type": upstream.headers.get("content-type") ?? "application/json; charset=utf-8",
+  };
+  const cacheControl = upstream.headers.get("cache-control");
+  if (cacheControl) headers["cache-control"] = cacheControl;
+  res.writeHead(upstream.status, headers);
+  res.end(Buffer.from(await upstream.arrayBuffer()));
+}
+
+async function serveStatic(pathname, headOnly, res) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    res.writeHead(400, { "content-type": "text/plain; charset=utf-8" });
+    res.end("Bad Request");
+    return;
+  }
+
+  const relative = normalize(decoded).replace(/^(\.\.(\/|\\|$))+/, "");
+  let filePath = resolve(siteDir, `.${relative.startsWith("/") ? relative : `/${relative}`}`);
+  if (filePath !== siteDir && !filePath.startsWith(`${siteDir}${sep}`)) {
+    res.writeHead(403, { "content-type": "text/plain; charset=utf-8" });
+    res.end("Forbidden");
+    return;
+  }
+
+  try {
+    const info = await stat(filePath);
+    if (info.isDirectory()) filePath = join(filePath, "index.html");
+  } catch {
+    // The read below returns the 404 response.
+  }
+
+  let body;
+  try {
+    body = await readFile(filePath);
+  } catch {
+    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+    res.end("Not Found");
+    return;
+  }
+
+  res.writeHead(200, {
+    "content-type": mimeTypes[extname(filePath)] ?? "application/octet-stream",
+    "cache-control": "no-store",
+  });
+  res.end(headOnly ? undefined : body);
+}
+
+console.log("Starting preview Worker with cf dev ...");
+worker = spawn(cfCommand, ["dev", "--", "--port", String(workerPort)], {
+  cwd: workerDir,
+  stdio: "inherit",
+  detached: process.platform !== "win32",
+});
+
+worker.on("exit", (code, signal) => {
+  workerExited = true;
+  if (!stopping) {
+    console.error(`Preview Worker stopped unexpectedly (${signal ?? code}).`);
+    shutdown(1);
+  } else {
+    process.exit(desiredExitCode);
+  }
+});
+
+try {
+  await waitForWorker();
+} catch (error) {
+  console.error(error.message);
+  shutdown(1);
+  await new Promise(() => {});
+}
+
+server = createServer(async (req, res) => {
+  try {
+    const requestUrl = new URL(req.url ?? "/", `http://127.0.0.1:${sitePort}`);
+    if (requestUrl.pathname === "/api/preview") {
+      await proxyPreview(req, res, requestUrl);
+      return;
+    }
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, {
+        "content-type": "text/plain; charset=utf-8",
+        allow: "GET, HEAD",
+      });
+      res.end("Method Not Allowed");
+      return;
+    }
+    await serveStatic(requestUrl.pathname, req.method === "HEAD", res);
+  } catch {
+    if (!res.headersSent) {
+      res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
+    }
+    res.end("Internal Server Error");
+  }
+});
+
+server.on("error", (error) => {
+  console.error(`Local site server failed: ${error.message}`);
+  shutdown(1);
+});
+
+server.listen(sitePort, "127.0.0.1", () => {
+  console.log(`Landing page: http://127.0.0.1:${sitePort}/`);
+  console.log(`English page: http://127.0.0.1:${sitePort}/en/`);
+  console.log(`Preview API:  http://127.0.0.1:${sitePort}/api/preview`);
+});

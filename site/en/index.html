@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wasserspiegel: German river levels for TRMNL and apps</title>
+  <meta name="description" content="Current levels for German rivers as a TRMNL recipe and apps for Sailfish OS and Android. Live preview with one-day and three-day changes and ten days of history.">
+  <link rel="canonical" href="https://wasserspiegel.info/en/">
+  <link rel="alternate" hreflang="de" href="https://wasserspiegel.info/">
+  <link rel="alternate" hreflang="en" href="https://wasserspiegel.info/en/">
+  <link rel="alternate" hreflang="x-default" href="https://wasserspiegel.info/">
+  <meta name="theme-color" content="#f3efe3">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell masthead">
+      <a class="brand" href="/en/" aria-label="Wasserspiegel home">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path d="M2 8c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M2 14c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M2 20c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span>Wasserspiegel</span>
+      </a>
+      <nav class="lang-switch" aria-label="Language">
+        <a href="/" hreflang="de" lang="de">Deutsch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-shell">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">German river levels, on TRMNL and on the go.</h1>
+          <p class="hero-lede">Wasserspiegel shows current levels from the PEGELONLINE network, with one-day and three-day changes and ten days of history. On a TRMNL display, in the Sailfish OS app, and in the Android app.</p>
+        </div>
+
+        <section class="preview-panel" id="preview" aria-labelledby="preview-title">
+          <div class="preview-topline">
+            <h2 id="preview-title">TRMNL preview</h2>
+            <p class="preview-meta">Rhine near Mannheim</p>
+          </div>
+          <div class="preview-frame">
+            <div class="gauge" data-gauge hidden aria-hidden="true">
+              <span class="gauge-label gauge-max" data-gauge-max></span>
+              <span class="gauge-label gauge-mid" data-gauge-mid></span>
+              <span class="gauge-label gauge-min" data-gauge-min></span>
+              <span class="gauge-line"></span>
+              <span class="gauge-marker" data-gauge-marker></span>
+            </div>
+            <div class="preview-body" data-preview-region aria-live="polite">
+              <p class="preview-status" data-preview-state="loading" role="status">Loading current readings ...</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="section" aria-labelledby="shows-title">
+        <div class="section-grid">
+          <div>
+            <h2 id="shows-title">What the display shows</h2>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>Current level</dt>
+              <dd>Value in centimetres with measurement time.</dd>
+            </div>
+            <div>
+              <dt>Change</dt>
+              <dd>One-day and three-day change in centimetres.</dd>
+            </div>
+            <div>
+              <dt>History</dt>
+              <dd>Ten days of readings as a line chart, with a table of every value.</dd>
+            </div>
+            <div>
+              <dt>Data</dt>
+              <dd><a href="https://www.pegelonline.wsv.de/">PEGELONLINE</a>, prepared by the Wasserspiegel API.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section" id="get" aria-labelledby="get-title">
+        <div class="section-grid">
+          <div>
+            <h2 id="get-title">Use Wasserspiegel</h2>
+          </div>
+          <div>
+            <p class="section-lede">Wasserspiegel is available as a TRMNL recipe and as apps for Sailfish OS and Android.</p>
+            <ul class="availability">
+              <li>
+                <h3>TRMNL</h3>
+                <p>For ePaper displays running TRMNL.</p>
+                <span class="store-slot" data-store-link="trmnl" data-link-label="Open TRMNL recipe" data-coming-soon="Coming soon">Coming soon</span>
+              </li>
+              <li>
+                <h3>Sailfish OS</h3>
+                <p>Levels, station search, and history in a Sailfish OS app.</p>
+                <span class="store-slot" data-store-link="sailfish" data-link-label="Open Sailfish OS app in store" data-coming-soon="Coming soon">Coming soon</span>
+              </li>
+              <li>
+                <h3>Android</h3>
+                <p>Wasserspiegel for Android.</p>
+                <span class="store-slot" data-store-link="android" data-link-label="Open Android app in store" data-coming-soon="Coming soon">Coming soon</span>
+              </li>
+            </ul>
+            <p class="store-note">Store links appear here once the listings are published.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell footer-inner">
+      <p>Wasserspiegel is an open project.</p>
+      <div class="footer-links">
+        <a href="https://github.com/wasserspiegelinfo/wasserspiegel">Source on GitHub</a>
+        <a href="https://api.wasserspiegel.info/api/v1/stations">API</a>
+        <a href="https://www.pegelonline.wsv.de/">Level data: PEGELONLINE</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

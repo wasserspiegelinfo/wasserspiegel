@@ -38,6 +38,6 @@ None.
 - New `site/` directory for the static Pages output: HTML, CSS, JavaScript, and centralized link configuration.
 - New `worker/` directory for the preview Worker and its configuration.
 - `Taskfile.yml` gains site and Worker build, local dev, test, and deploy commands, including a single local command that serves the page with its preview endpoint.
-- Cloudflare configuration with `cf` (Cloudflare CLI 1.0+): one Pages project on `wasserspiegel.info`, one Worker route for `/api/preview` configured in `worker/cloudflare.config.ts`, and the corresponding DNS/custom-domain setup. No Wrangler configuration files or `npx wrangler` commands.
+- Cloudflare configuration with `cf` (Cloudflare CLI 1.0+): one GitHub-connected Pages project publishing the committed `site/` directory at `wasserspiegel.info`, one Worker route for `/api/preview` configured in `worker/cloudflare.config.ts`, and the corresponding DNS/custom-domain setup. No Wrangler configuration files or `npx wrangler` commands.
 - No changes to `src/`, `tests/`, plugin polling URLs, or the public API.
 - Store URLs remain placeholders until the TRMNL recipe, Sailfish OS listing, and Android listing exist.

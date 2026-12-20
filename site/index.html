@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wasserspiegel: Wasserstände deutscher Flüsse für TRMNL und Apps</title>
+  <meta name="description" content="Aktuelle Pegel deutscher Flüsse als TRMNL-Rezept sowie für Sailfish OS und Android. Live-Vorschau mit Tages- und Dreitagesänderung und zehn Tagen Verlauf.">
+  <link rel="canonical" href="https://wasserspiegel.info/">
+  <link rel="alternate" hreflang="de" href="https://wasserspiegel.info/">
+  <link rel="alternate" hreflang="en" href="https://wasserspiegel.info/en/">
+  <link rel="alternate" hreflang="x-default" href="https://wasserspiegel.info/">
+  <meta name="theme-color" content="#f3efe3">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell masthead">
+      <a class="brand" href="/" aria-label="Wasserspiegel Startseite">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path d="M2 8c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M2 14c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M2 20c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span>Wasserspiegel</span>
+      </a>
+      <nav class="lang-switch" aria-label="Sprache">
+        <a href="/en/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-shell">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">Wasserstände deutscher Flüsse, für TRMNL und unterwegs.</h1>
+          <p class="hero-lede">Wasserspiegel zeigt aktuelle Pegel aus dem PEGELONLINE-Netz: mit Tages- und Dreitagesänderung und zehn Tagen Verlauf. Auf einem TRMNL-Display, in der Sailfish-OS-App und in der Android-App.</p>
+        </div>
+
+        <section class="preview-panel" id="vorschau" aria-labelledby="preview-title">
+          <div class="preview-topline">
+            <h2 id="preview-title">TRMNL-Vorschau</h2>
+            <p class="preview-meta">Rhein bei Mannheim</p>
+          </div>
+          <div class="preview-frame">
+            <div class="gauge" data-gauge hidden aria-hidden="true">
+              <span class="gauge-label gauge-max" data-gauge-max></span>
+              <span class="gauge-label gauge-mid" data-gauge-mid></span>
+              <span class="gauge-label gauge-min" data-gauge-min></span>
+              <span class="gauge-line"></span>
+              <span class="gauge-marker" data-gauge-marker></span>
+            </div>
+            <div class="preview-body" data-preview-region aria-live="polite">
+              <p class="preview-status" data-preview-state="loading" role="status">Aktuelle Werte werden geladen ...</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="section" aria-labelledby="shows-title">
+        <div class="section-grid">
+          <div>
+            <h2 id="shows-title">Was die Anzeige zeigt</h2>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>Aktueller Pegel</dt>
+              <dd>Wert in Zentimetern mit Messzeitpunkt.</dd>
+            </div>
+            <div>
+              <dt>Änderung</dt>
+              <dd>Ein-Tages- und Drei-Tages-Änderung in Zentimetern.</dd>
+            </div>
+            <div>
+              <dt>Verlauf</dt>
+              <dd>Zehn Tage Messwerte als Linienchart, mit Tabelle für alle Werte.</dd>
+            </div>
+            <div>
+              <dt>Daten</dt>
+              <dd><a href="https://www.pegelonline.wsv.de/">PEGELONLINE</a>, aufbereitet durch die Wasserspiegel-API.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section" id="holen" aria-labelledby="get-title">
+        <div class="section-grid">
+          <div>
+            <h2 id="get-title">Wasserspiegel nutzen</h2>
+          </div>
+          <div>
+            <p class="section-lede">Wasserspiegel gibt es als TRMNL-Rezept und als App für Sailfish OS und Android.</p>
+            <ul class="availability">
+              <li>
+                <h3>TRMNL</h3>
+                <p>Für ePaper-Displays mit TRMNL.</p>
+                <span class="store-slot" data-store-link="trmnl" data-link-label="TRMNL-Rezept öffnen" data-coming-soon="Bald verfügbar">Bald verfügbar</span>
+              </li>
+              <li>
+                <h3>Sailfish OS</h3>
+                <p>Pegel, Stationssuche und Verlauf in einer Sailfish-OS-App.</p>
+                <span class="store-slot" data-store-link="sailfish" data-link-label="Sailfish-OS-App im Store öffnen" data-coming-soon="Bald verfügbar">Bald verfügbar</span>
+              </li>
+              <li>
+                <h3>Android</h3>
+                <p>Wasserspiegel für Android.</p>
+                <span class="store-slot" data-store-link="android" data-link-label="Android-App im Store öffnen" data-coming-soon="Bald verfügbar">Bald verfügbar</span>
+              </li>
+            </ul>
+            <p class="store-note">Die Store-Links erscheinen hier, sobald die Einträge veröffentlicht sind.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell footer-inner">
+      <p>Wasserspiegel ist ein offenes Projekt.</p>
+      <div class="footer-links">
+        <a href="https://github.com/wasserspiegelinfo/wasserspiegel">Quellcode auf GitHub</a>
+        <a href="https://api.wasserspiegel.info/api/v1/stations">API</a>
+        <a href="https://www.pegelonline.wsv.de/">Pegeldaten: PEGELONLINE</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

@@ -125,11 +125,11 @@ The project SHALL provide Taskfile commands to build the static landing page int
 
 ### Requirement: Cloudflare CLI and delivery
 
-The static site SHALL deploy to Cloudflare Pages at `wasserspiegel.info` using the Cloudflare CLI (`cf`), and the preview API SHALL deploy as a Cloudflare Worker route at `/api/preview` using `cf` and a `cloudflare.config.ts` configuration. The static pages and their assets SHALL be served without requiring the existing TRMNL plugin build.
+The static site SHALL deploy to Cloudflare Pages at `wasserspiegel.info` from the committed `site/` directory through Cloudflare Pages Git integration, triggered or managed with `cf`. The preview API SHALL deploy as a Cloudflare Worker route at `/api/preview` using `cf` and a `cloudflare.config.ts` configuration. The static pages and their assets SHALL be served without requiring the existing TRMNL plugin build.
 
 #### Scenario: Pages output serves both languages
 
-- **WHEN** the static output directory is deployed to Cloudflare Pages with `cf pages deploy`
+- **WHEN** the GitHub-connected Pages project publishes the `site/` directory
 - **THEN** `/`, `/en/`, styles, and browser scripts are served with no build step
 
 #### Scenario: Worker handles the preview route
