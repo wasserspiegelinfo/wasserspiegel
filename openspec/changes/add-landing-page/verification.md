@@ -92,6 +92,8 @@ Full gate run on the built site at 320px, 768px, and 1440px, with the live Worke
 - Worker `wasserspiegel-preview` deployed with `task worker:deploy` (`cf deploy`) on 2026-12-20.
 - Cloudflare applied the Worker trigger route `wasserspiegel.info/api/preview` in zone `wasserspiegel.info`.
 - Current Worker version ID: `6097404f-3af4-497c-9b2a-63752da35578`.
-- Cloudflare Pages project `wasserspiegel` was created with production branch `main` and destination directory `site`, and `wasserspiegel.info` was attached as a custom domain (domain status: initializing).
+- Cloudflare Pages project `wasserspiegel` was created with production branch `main` and destination directory `site`, and `wasserspiegel.info` was attached as a custom domain.
+- DNS CNAME record created in zone `wasserspiegel.info`: `wasserspiegel.info CNAME wasserspiegel.pages.dev`, proxied. Public DNS resolves the apex to Cloudflare edge IPs and the Pages domain verification status is `active`; HTTP validation remains pending until a Pages deployment exists.
 - Connecting the GitHub source with `cf pages source connect` fails with Cloudflare API error `8000011`: the Cloudflare Pages GitHub installation is not available for this account/repository. It needs to be installed or reinstalled from the Cloudflare dashboard before GitHub-driven Pages deployments can run.
-- The production URL is not resolvable yet because the Pages custom domain is still initializing and no deployment has published `site/` to `main`. Once this branch is merged and the GitHub integration is connected, trigger a deployment and verify the production routes.
+- Production Worker route verified directly with `curl --resolve wasserspiegel.info:443:104.21.83.196 https://wasserspiegel.info/api/preview`: HTTP 200 with live station, trend, and observation data.
+- The apex page currently returns HTTP 522 because the Pages project has no deployment yet. Once this branch is merged and the GitHub integration is connected, trigger a deployment and verify the production page routes.
