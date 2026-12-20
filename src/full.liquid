@@ -8,10 +8,11 @@
             <span
               class="value value--base value--tnums"
               data-value-type="string"
+              data-clamp="1"
             >
               {{ station.name }}
             </span>
-            <span class="label">{{ station.water }}</span>
+            <span class="label" data-clamp="1">{{ station.water }}</span>
           </div>
         </div>
 
@@ -92,7 +93,7 @@
   <script src="https://trmnl.com/js/highcharts/12.3.0/pattern-fill.js"></script>
 
   {% assign chart_id = "chart" | append_random %}
-  <div id="{{ chart_id }}" class="w--full"></div>
+  <div id="{{ chart_id }}" class="w--full grow mb--1"></div>
 
   <script type="text/javascript">
     var data = [
@@ -122,7 +123,7 @@
         var chart = Highcharts.chart(el, TRMNLCharts.merge(TRMNLCharts.options({ el: el }), {
           chart: {
             type: 'spline',
-            height: px(203),
+            height: null,
             style: { overflow: 'visible' },
             spacing: px([10, 10, 5, 10]),
           },
@@ -189,11 +190,4 @@
   </script>
 </div>
 
-<div class="title_bar">
-  <img
-    class="image image--adaptive"
-    src="https://trmnl.com/images/plugins/trmnl--render.svg"
-  >
-  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
-  <span class="instance">{{ station.water }}</span>
-</div>
+{% render "title_bar", title: trmnl.plugin_settings.instance_name, instance: station.water %}

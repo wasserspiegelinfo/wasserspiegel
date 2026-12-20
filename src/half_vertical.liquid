@@ -2,8 +2,8 @@
   <div class="item">
     <div class="meta"></div>
     <div class="content">
-      <span class="value value--small value--tnums">{{ station.name }}</span>
-      <span class="label">{{ station.water }} · {{ station.location.km }} km</span>
+      <span class="value value--small value--tnums" data-clamp="1">{{ station.name }}</span>
+      <span class="label" data-clamp="1">{{ station.water }} · {{ station.location.km }} km</span>
     </div>
   </div>
 
@@ -32,11 +32,4 @@
   </div>
 </div>
 
-<div class="title_bar">
-  <img
-    class="image image--adaptive"
-    src="https://trmnl.com/images/plugins/trmnl--render.svg"
-  >
-  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
-  <span class="instance">{{ station.water }}</span>
-</div>
+{% render "title_bar", title: trmnl.plugin_settings.instance_name, instance: station.water %}

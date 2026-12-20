@@ -1,1 +1,10 @@
-{% comment %}Wasserspiegel shared markup placeholder{% endcomment %}
+{% template title_bar %}
+<div class="title_bar">
+  <img
+    class="image image--adaptive"
+    src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4IiBmaWxsPSJub25lIj4KICA8cGF0aCBkPSJNMiA4YzIuNS0yLjUgNS0yLjUgNy41IDBzNSAyLjUgNy41IDAgNS0yLjUgNy41IDAiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMiAxNGMyLjUtMi41IDUtMi41IDcuNSAwczUgMi41IDcuNSAwIDUtMi41IDcuNSAwIiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTIgMjBjMi41LTIuNSA1LTIuNSA3LjUgMHM1IDIuNSA3LjUgMCA1LTIuNSA3LjUgMCIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4="
+  >
+  <span class="title">{{ title }}</span>
+  <span class="instance">{{ instance }}</span>
+</div>
+{% endtemplate %}

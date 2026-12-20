@@ -34,7 +34,7 @@ RSpec.describe 'Wasserspiegel' do
     }
   end
   let(:custom_fields) { { 'station_id' => 'rhein-mannheim' } }
-  let(:mocks) { { summary_url => { json: summary } } }
+  let(:mocks) { { 'https://api.wasserspiegel.info/api/v1/stations/*/summary?period=P10D' => { json: summary } } }
 
   it_behaves_like 'a publishable recipe'
 
