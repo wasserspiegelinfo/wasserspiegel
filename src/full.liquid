@@ -1,6 +1,3 @@
-{% layout './templates/trmnl-layout.liquid' %}
-{% block content %}
-
 <div class="layout layout--col gap--space-between">
   <div class="grid">
     <div class="row">
@@ -9,12 +6,12 @@
           <div class="meta"></div>
           <div class="content">
             <span
-              class="value value--medium value--tnums"
+              class="value value--base value--tnums"
               data-value-type="string"
             >
-              {{ station.longname }}
+              {{ station.name }}
             </span>
-            <span class="label">{{ station.water.longname }}</span>
+            <span class="label">{{ station.water }}</span>
           </div>
         </div>
 
@@ -26,7 +23,7 @@
               data-value-format="true"
               style="white-space: nowrap"
             >
-              {{ station.km }}
+              {{ station.location.km }}
             </span>
             <span class="label">KM from source</span>
           </div>
@@ -109,29 +106,31 @@
   <script src="https://code.highcharts.com/highcharts-more.js"></script>
   <script src="https://code.highcharts.com/modules/pattern-fill.js"></script>
 
-  <div
-    id="chart-8513af80da0f"
-    class="w--full"
-    data-highcharts-chart="0"
-    style="overflow: hidden"
-  ></div>
+  {% assign chart_id = "chart" | append_random %}
+  <div id="{{ chart_id }}" class="w--full"></div>
+  <style>
+    #{{ chart_id }} {
+      overflow: visible !important;
+    }
+  </style>
 
   <script type="text/javascript">
     var data = [
       {
         name: 'last 10 days',
         data: [
-        {% for measurement in water_level.measurements %}
+        {% for measurement in water_level.observations %}
             ["{{ measurement.timestamp }}" , {{ measurement.value }}],
         {% endfor %}
         ],
       },
     ];
 
-    Highcharts.chart('chart-8513af80da0f', {
+    Highcharts.chart('{{ chart_id }}', {
       chart: {
         type: 'spline',
         height: 203,
+        style: { overflow: 'visible' },
         width: null,
         animation: false,
         spacing: [10, 10, 5, 10],
@@ -201,5 +200,11 @@
   </script>
 </div>
 
-{% render './templates/title_bar.liquid', title: station.longname, description: 'Wasserspiegel' %}
-{% endblock content %}
+<div class="title_bar">
+  <img
+    class="image"
+    src="https://usetrmnl.com/images/plugins/trmnl--render.svg"
+  >
+  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+  <span class="instance">{{ trmnl.device.friendly_id }}</span>
+</div>
