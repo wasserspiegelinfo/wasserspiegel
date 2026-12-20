@@ -59,6 +59,11 @@ then
     )
 fi
 
+# nerdctl --init needs a host tini binary; docker ships one.
+if [ "$ENGINE" = docker ]; then
+    ARGS+=(--init)
+fi
+
 if [ -t 0 ] && [ -t 1 ]; then
     ARGS+=(--tty)
 fi
@@ -76,7 +81,6 @@ fi
 
 exec "$ENGINE" run \
     --rm \
-    --init \
     --interactive \
     ${ARGS[@]+"${ARGS[@]}"} \
     --env CI \
