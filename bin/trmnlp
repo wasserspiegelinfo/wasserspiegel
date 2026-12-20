@@ -47,7 +47,7 @@ mkdir -p "$CONFIG_DIR" "$CACHE_DIR"
 CONTAINER_HOME=/root
 ARGS=()
 SECURITY="$("$ENGINE" info --format '{{.SecurityOptions}}' 2> /dev/null || true)"
-if [ "$(uname)" = Linux ] && [ "$(id -u)" != 0 ] && [ -n "$SECURITY" ] && [[ "$SECURITY" != *rootless* ]]
+if [ "$(uname)" = Linux ] && [ "$(id -u)" != 0 ] && [[ "$SECURITY" != *rootless* ]]
 then
     CONTAINER_HOME=/tmp/home
     ARGS=(
@@ -71,14 +71,14 @@ if [ "${1:-}" = serve ]; then
         case "$ARG" in --port=*) PORT="${ARG#--port=}" ;; esac
         PREVIOUS="$ARG"
     done
-    ARGS+=(--publish "$PORT:$PORT")
+    ARGS+=(--publish "127.0.0.1:$PORT:$PORT")
 fi
 
 exec "$ENGINE" run \
     --rm \
     --init \
     --interactive \
-    "${ARGS[@]}" \
+    ${ARGS[@]+"${ARGS[@]}"} \
     --env CI \
     --env TRMNL_API_KEY \
     --env TRMNLP_IMAGE="$IMAGE" \
