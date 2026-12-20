@@ -4,10 +4,839 @@ no_screen_padding: 'no'
 dark_mode: 'no'
 static_data: ''
 polling_verb: get
+serverless_language: node
 framework_version: 3.4.7
-polling_url: https://api.wasserspiegel.info/api/v1/stations/rhein-mannheim/summary?period=P10D
+polling_url: https://api.wasserspiegel.info/api/v1/stations/{{ station_id }}/summary?period=P10D
 polling_headers: ''
 polling_body: ''
 name: Wasserspiegel
-description: ''
+description: 'Current levels for German rivers'
+recipe_overview: |
+  Wasserspiegel brings public river and waterway level readings to your TRMNL
+  display. It polls the open Wasserspiegel API, which collects current
+  measurements and ten-day observation history from Germany's PEGELONLINE
+  network, and turns them into a calm ePaper dashboard with station name, river,
+  kilometre, current level, one-day and three-day changes, and a ten-day chart.
+  Install it to follow the water near you, whether you are watching a river for
+  paddling, fishing, walking, or flood awareness. Choose any station slug
+  supported by the Wasserspiegel API, and the plugin adapts its screen to TRMNL
+  OG and TRMNL X, dark mode, and the framework's built-in themes. The project is
+  open source, so you can inspect the markup, report issues, or contribute
+  improvements through the GitHub link in the About This Plugin section.
 refresh_interval: 360
+custom_fields:
+  - keyname: station_id
+    field_type: select
+    name: Station
+    indexable: true
+    description: 'Select the river gauge to display. Find the full list in the <a href="https://api.wasserspiegel.info/api/v1/stations" class="underline">Wasserspiegel API</a>.'
+    help_text: 'Choose a station, or search recipes by station name.'
+    default: rhein-mannheim
+    options:
+      - 'AALBUDE — PEENE': peene-aalbude
+      - 'ABBENFLETH SPERRWERK — BÜTZFLETHER SÜDERELBE': butzflether-suderelbe-abbenfleth-sperrwerk
+      - 'ACHLEITEN — DONAU': donau-achleiten
+      - 'ACHTHÖFENER FLETH SIEL — OSTE': oste-achthofener-fleth-siel
+      - 'AFFOLDERN — EDER': eder-affoldern
+      - 'AHLDEN — ALLER': aller-ahlden
+      - 'AHSEN SCHLEUSE OW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-ahsen-schleuse-ow
+      - 'AHSEN SCHLEUSE UW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-ahsen-schleuse-uw
+      - 'AKEN — ELBE': elbe-aken
+      - 'ALBERTSHEIM — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-albertsheim
+      - 'ALDINGEN SCHLEUSE UP — NECKAR': neckar-aldingen-schleuse-up
+      - 'ALKEN — MOSEL': mosel-alken
+      - 'ALLENDORF — WERRA': werra-allendorf
+      - 'ALSLEBEN OP — SAALE': saale-alsleben-op
+      - 'ALSLEBEN UP — SAALE': saale-alsleben-up
+      - 'ALTENGAMME — ELBE': elbe-altengamme
+      - 'ALTHAGEN — OSTSEE': ostsee-althagen
+      - 'ANDERNACH — RHEIN': rhein-andernach
+      - 'ANDERTEN — MITTELLANDKANAL': mittellandkanal-anderten
+      - 'ANDERTEN OW — MITTELLANDKANAL': mittellandkanal-anderten-ow
+      - 'ANDERTEN UW — MITTELLANDKANAL': mittellandkanal-anderten-uw
+      - 'ANKLAM — PEENE': peene-anklam
+      - 'ARTLENBURG — ELBE': elbe-artlenburg
+      - 'ARTLENBURG-ESK — ELBESEITENKANAL': elbeseitenkanal-artlenburg-esk
+      - 'ASTHEIM — MAIN': main-astheim
+      - 'AUHEIM BRÜCKE DFH — MAIN': main-auheim-brucke-dfh
+      - 'AWK STROHBRÜCK — NORD-OSTSEE-KANAL': nord-ostsee-kanal-awk-strohbruck
+      - 'BAD EMS SCHLEUSE UP — LAHN': lahn-bad-ems-schleuse-up
+      - 'BAD EMS WEHR OP — LAHN': lahn-bad-ems-wehr-op
+      - 'BAD ESSEN — MITTELLANDKANAL': mittellandkanal-bad-essen
+      - 'BAHNITZ OP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-bahnitz-op
+      - 'BAHNITZ UP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-bahnitz-up
+      - 'BAKE A — NORDSEE': nordsee-bake-a
+      - 'BAKE Z — NORDSEE': nordsee-bake-z
+      - 'BAMBERG — MAIN-DONAU-KANAL': main-donau-kanal-bamberg
+      - 'BANZKOW OP — STÖR-WASSERSTRASSE': stor-wasserstrasse-banzkow-op
+      - 'BANZKOW UP — STÖR-WASSERSTRASSE': stor-wasserstrasse-banzkow-up
+      - 'BARBY — ELBE': elbe-barby
+      - 'BARDOWICK OP — ILMENAU': ilmenau-bardowick-op
+      - 'BARDOWICK UP — ILMENAU': ilmenau-bardowick-up
+      - 'BARHÖFT — OSTSEE': ostsee-barhoft
+      - 'BARKOW OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-barkow-op
+      - 'BARTH — OSTSEE': ostsee-barth
+      - 'BASEL-RHEINHALLE — RHEIN': rhein-basel-rheinhalle
+      - 'BEIHINGEN WEHR UP — NECKAR': neckar-beihingen-wehr-up
+      - 'BELUM — OSTE': oste-belum
+      - 'BELUM PEGEL — OSTE': oste-belum-pegel
+      - 'BENESOV — PLOUCNICE': ploucnice-benesov
+      - 'BERENBUSCH — MITTELLANDKANAL': mittellandkanal-berenbusch
+      - 'BERGESHÖVEDE — DORTMUND-EMS-KANAL': dortmund-ems-kanal-bergeshovede
+      - 'BERLIN-CHARLOTTENBURG OP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-berlin-charlottenburg-op
+      - 'BERLIN-CHARLOTTENBURG UP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-berlin-charlottenburg-up
+      - 'BERLIN-KÖPENICK — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-berlin-kopenick
+      - 'BERLIN-MÜHLENDAMM OP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-berlin-muhlendamm-op
+      - 'BERLIN-MÜHLENDAMM UP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-berlin-muhlendamm-up
+      - 'BERLIN-OBERSCHLEUSE OP — LANDWEHRKANAL': landwehrkanal-berlin-oberschleuse-op
+      - 'BERLIN-OBERSCHLEUSE UP — LANDWEHRKANAL': landwehrkanal-berlin-oberschleuse-up
+      - 'BERLIN-PLÖTZENSEE OP — BERLIN-SPANDAUER-SCHIFFFAHRTSKANAL': berlin-spandauer-schifffahrtskanal-berlin-plotzensee-op
+      - 'BERLIN-PLÖTZENSEE UP — BERLIN-SPANDAUER-SCHIFFFAHRTSKANAL': berlin-spandauer-schifffahrtskanal-berlin-plotzensee-up
+      - 'BERLIN-SCHMÖCKWITZ — DAHME-WASSERSTRASSE': dahme-wasserstrasse-berlin-schmockwitz
+      - 'BERLIN-SPANDAU OP — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-berlin-spandau-op
+      - 'BERLIN-SPANDAU UP — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-berlin-spandau-up
+      - 'BERLIN-UNTERSCHLEUSE OP — LANDWEHRKANAL': landwehrkanal-berlin-unterschleuse-op
+      - 'BERLIN-UNTERSCHLEUSE UP — LANDWEHRKANAL': landwehrkanal-berlin-unterschleuse-up
+      - 'BERNBURG OP — SAALE': saale-bernburg-op
+      - 'BERNBURG UP — SAALE': saale-bernburg-up
+      - 'BESIGHEIM SCHLEUSE UP — NECKAR': neckar-besigheim-schleuse-up
+      - 'BESIGHEIM SKA — NECKAR': neckar-besigheim-ska
+      - 'BESIGHEIM WEHR UP — NECKAR': neckar-besigheim-wehr-up
+      - 'BEVENSEN — ELBESEITENKANAL': elbeseitenkanal-bevensen
+      - 'BHV ALTER LEUCHTTURM — WESER': weser-bhv-alter-leuchtturm
+      - 'BINGEN — RHEIN': rhein-bingen
+      - 'BISCHOFSWERDER OP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-bischofswerder-op
+      - 'BISCHOFSWERDER UP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-bischofswerder-up
+      - 'BLANKENESE UF — ELBE': elbe-blankenese-uf
+      - 'BLECKEDE — ELBE': elbe-bleckede
+      - 'BLEXEN ABZ — WESER': weser-blexen-abz
+      - 'BOBZIN OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-bobzin-op
+      - 'BODENHEIM — RHEIN': rhein-bodenheim
+      - 'BODENWERDER — WESER': weser-bodenwerder
+      - 'BOIZENBURG — ELBE': elbe-boizenburg
+      - 'BONAFORTH — FULDA': fulda-bonaforth
+      - 'BONN — RHEIN': rhein-bonn
+      - 'BOPPARD — RHEIN': rhein-boppard
+      - 'BORGFELD — WÜMME': wumme-borgfeld
+      - 'BORGSDORF — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-borgsdorf
+      - 'BORKUM FISCHERBALJE — NORDSEE': nordsee-borkum-fischerbalje
+      - 'BORKUM SÜDSTRAND — NORDSEE': nordsee-borkum-sudstrand
+      - 'BRAKE — WESER': weser-brake
+      - 'BRAMSCHE — MITTELLANDKANAL': mittellandkanal-bramsche
+      - 'BRANDENBURG OP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-brandenburg-op
+      - 'BRANDENBURG UP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-brandenburg-up
+      - 'BRAUBACH — RHEIN': rhein-braubach
+      - 'BREDEREICHE OP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-bredereiche-op
+      - 'BREDEREICHE UP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-bredereiche-up
+      - 'BREISACH — RHEIN': rhein-breisach
+      - 'BREITENBERG — STÖR': stor-breitenberg
+      - 'BREMERVÖRDE UW — OSTE': oste-bremervorde-uw
+      - 'BROKDORF — ELBE': elbe-brokdorf
+      - 'BROXTEN — MITTELLANDKANAL': mittellandkanal-broxten
+      - 'BRUNSBÜTTEL MPM — ELBE': elbe-brunsbuttel-mpm
+      - 'BUNTHAUS — ELBE': elbe-bunthaus
+      - 'BURG — ELBE-HAVEL-KANAL': elbe-havel-kanal-burg
+      - 'BUROW — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-burow
+      - 'BUTTELERHÖRNE — HUNTE': hunte-buttelerhorne
+      - 'BUXTEHUDE — ESTE': este-buxtehude
+      - 'BÜSSAU UP — ELBE-LÜBECK-KANAL': elbe-lubeck-kanal-bussau-up
+      - 'BÜSUM — NORDSEE': nordsee-busum
+      - 'CALBE GRIZEHNE — SAALE': saale-calbe-grizehne
+      - 'CALBE OP — SAALE': saale-calbe-op
+      - 'CALBE UP — SAALE': saale-calbe-up
+      - 'CANNSTATT SCHLEUSE UP — NECKAR': neckar-cannstatt-schleuse-up
+      - 'CELLE — ALLER': aller-celle
+      - 'COCHEM — MOSEL': mosel-cochem
+      - 'COSWIG — ELBE': elbe-coswig
+      - 'CRAMBERG SCHLEUSE OP — LAHN': lahn-cramberg-schleuse-op
+      - 'CRAMBERG SCHLEUSE UP — LAHN': lahn-cramberg-schleuse-up
+      - 'CRANZ — ELBE': elbe-cranz
+      - 'CUXHAVEN STEUBENHÖFT — ELBE': elbe-cuxhaven-steubenhoft
+      - 'D1 HANSKALBSAND OBERFLÄCHE — ELBE': elbe-d1-hanskalbsand-oberflache
+      - 'DAGEBÜLL — NORDSEE': nordsee-dagebull
+      - 'DALUM — EMS': ems-dalum
+      - 'DAMNATZ — ELBE': elbe-damnatz
+      - 'DATTELN SCHLEUSE OW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-datteln-schleuse-ow
+      - 'DATTELN SCHLEUSE UW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-datteln-schleuse-uw
+      - 'DAUSENAU SCHLEUSE OP — LAHN': lahn-dausenau-schleuse-op
+      - 'DAUSENAU SCHLEUSE UP — LAHN': lahn-dausenau-schleuse-up
+      - 'DEGGENDORF — DONAU': donau-deggendorf
+      - 'DEIZISAU SCHLEUSE UP — NECKAR': neckar-deizisau-schleuse-up
+      - 'DEMMIN — PEENE': peene-demmin
+      - 'DESSAU — ELBE': elbe-dessau
+      - 'DETERSHAGEN — ELBE-HAVEL-KANAL': elbe-havel-kanal-detershagen
+      - 'DETZEM OP — MOSEL': mosel-detzem-op
+      - 'DETZEM UP — MOSEL': mosel-detzem-up
+      - 'DIEMELTALSPERRE — DIEMEL': diemel-diemeltalsperre
+      - 'DIEMITZ OP — MÜRITZ-HAVEL-WASSERSTRASSE': muritz-havel-wasserstrasse-diemitz-op
+      - 'DIEMITZ UP — MÜRITZ-HAVEL-WASSERSTRASSE': muritz-havel-wasserstrasse-diemitz-up
+      - 'DIEZ HAFEN — LAHN': lahn-diez-hafen
+      - 'DIEZ SCHLEUSE OP — LAHN': lahn-diez-schleuse-op
+      - 'DIEZ SCHLEUSE UP — LAHN': lahn-diez-schleuse-up
+      - 'DONNERSCHLEUSE OP — ELBE-LÜBECK-KANAL': elbe-lubeck-kanal-donnerschleuse-op
+      - 'DORDRECHT — ALTE MAAS': alte-maas-dordrecht
+      - 'DORNBUSCH BRÜCKE — WISCHHAFENER SÜDERELBE': wischhafener-suderelbe-dornbusch-brucke
+      - 'DORSTEN SCHLEUSE OW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-dorsten-schleuse-ow
+      - 'DORSTEN SCHLEUSE UW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-dorsten-schleuse-uw
+      - 'DRAKENBURG — WESER': weser-drakenburg
+      - 'DRESDEN — ELBE': elbe-dresden
+      - 'DREYE — WESER': weser-dreye
+      - 'DREYSCHLOOT — LEDA': leda-dreyschloot
+      - 'DUISBURG-MEIDERICH SCHLEUSE OW — RHEIN-HERNE-KANAL': rhein-herne-kanal-duisburg-meiderich-schleuse-ow
+      - 'DUISBURG-MEIDERICH SCHLEUSE UW — RHEIN-HERNE-KANAL': rhein-herne-kanal-duisburg-meiderich-schleuse-uw
+      - 'DUISBURG-RUHRORT — RHEIN': rhein-duisburg-ruhrort
+      - 'DUKEGAT — EMS': ems-dukegat
+      - 'DWARSGAT — WESER': weser-dwarsgat
+      - 'DÖMITZ — ELBE': elbe-domitz
+      - 'DÖMITZ OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-domitz-op
+      - 'DÖMITZ UP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-domitz-up
+      - 'DÖRVERDEN — WESER': weser-dorverden
+      - 'DÜRNSTEIN — DONAU': donau-durnstein
+      - 'DÜSSELDORF — RHEIN': rhein-dusseldorf
+      - 'EBERSWALDE OP — FINOWKANAL': finowkanal-eberswalde-op
+      - 'ECKERNFÖRDE — OSTSEE': ostsee-eckernforde
+      - 'EDERTALSPERRE — EDER': eder-edertalsperre
+      - 'EICHHORST OP — WERBELLINER GEWÄSSER': werbelliner-gewasser-eichhorst-op
+      - 'EICHHORST UP — WERBELLINER GEWÄSSER': werbelliner-gewasser-eichhorst-up
+      - 'EIDER-SPERRWERK AP — NORDSEE': nordsee-eider-sperrwerk-ap
+      - 'EIDER-SPERRWERK BP — EIDER': eider-eider-sperrwerk-bp
+      - 'EISENHÜTTENSTADT — ODER': oder-eisenhuttenstadt
+      - 'EISENHÜTTENSTADT SCHL. OP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-eisenhuttenstadt-schl-op
+      - 'EISENHÜTTENSTADT SCHL. UP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-eisenhuttenstadt-schl-up
+      - 'EITZE — ALLER': aller-eitze
+      - 'ELDENA OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-eldena-op
+      - 'ELMSHORN HAFEN — KRÜCKAU': kruckau-elmshorn-hafen
+      - 'ELSFLETH — WESER': weser-elsfleth
+      - 'ELSFLETH OHRT — HUNTE': hunte-elsfleth-ohrt
+      - 'ELSTER — ELBE': elbe-elster
+      - 'EMDEN NEUE SEESCHLEUSE — EMS': ems-emden-neue-seeschleuse
+      - 'EMMERICH — RHEIN': rhein-emmerich
+      - 'EMSHÖRN — EMS': ems-emshorn
+      - 'ENKIRCH OP — MOSEL': mosel-enkirch-op
+      - 'ENKIRCH UP — MOSEL': mosel-enkirch-up
+      - 'ERLAU — DONAU': donau-erlau
+      - 'ESSLINGEN SCHLEUSE UP — NECKAR': neckar-esslingen-schleuse-up
+      - 'ESSLINGEN WEHR OP — NECKAR': neckar-esslingen-wehr-op
+      - 'ESTE INNERES SPERRWERK AP — ESTE': este-este-inneres-sperrwerk-ap
+      - 'ESTE INNERES SPERRWERK BP — ESTE': este-este-inneres-sperrwerk-bp
+      - 'FAHRENHOLZ OP — ILMENAU': ilmenau-fahrenholz-op
+      - 'FAHRENHOLZ UP — ILMENAU': ilmenau-fahrenholz-up
+      - 'FANKEL OP — MOSEL': mosel-fankel-op
+      - 'FANKEL UP — MOSEL': mosel-fankel-up
+      - 'FARGE — WESER': weser-farge
+      - 'FAULBACH — MAIN': main-faulbach
+      - 'FEUDENHEIM SCHLEUSE UP — NECKAR': neckar-feudenheim-schleuse-up
+      - 'FINDENWIRUNSHIER OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-findenwirunshier-op
+      - 'FLAESHEIM SCHLEUSE OW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-flaesheim-schleuse-ow
+      - 'FLAESHEIM SCHLEUSE UW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-flaesheim-schleuse-uw
+      - 'FLENSBURG — OSTSEE': ostsee-flensburg
+      - 'FRANKFURT OSTHAFEN — MAIN': main-frankfurt-osthafen
+      - 'FRANKFURT1 (ODER) — ODER': oder-frankfurt1-oder
+      - 'FREIBURG SPERRWERK — FREIBURGER HAFENPRIEL': freiburger-hafenpriel-freiburg-sperrwerk
+      - 'FREMERSDORF — SAAR': saar-fremersdorf
+      - 'FRIEDRICHSFELD SCHLEUSE OW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-friedrichsfeld-schleuse-ow
+      - 'FRIEDRICHSFELD SCHLEUSE UW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-friedrichsfeld-schleuse-uw
+      - 'FRIEDRICHSTADT STRASSENBRÜCKE — EIDER': eider-friedrichstadt-strassenbrucke
+      - 'FRIEDRICHSTADT TREENE — TREENE': treene-friedrichstadt-treene
+      - 'FRIEDRICHSTHAL — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-friedrichsthal
+      - 'FUESTRUP — EMS': ems-fuestrup
+      - 'FÜRFURT SCHLEUSE UP — LAHN': lahn-furfurt-schleuse-up
+      - 'FÜRSTENBERG OP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-furstenberg-op
+      - 'FÜRSTENBERG UP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-furstenberg-up
+      - 'FÜRSTENWALDE OP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-furstenwalde-op
+      - 'FÜRSTENWALDE UP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-furstenwalde-up
+      - 'GARTZ — WESTODER': westoder-gartz
+      - 'GARWITZ UP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-garwitz-up
+      - 'GARZ OP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-garz-op
+      - 'GARZ UP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-garz-up
+      - 'GEESTHACHT — ELBE': elbe-geesthacht
+      - 'GELSENKIRCHEN SCHLEUSE OW — RHEIN-HERNE-KANAL': rhein-herne-kanal-gelsenkirchen-schleuse-ow
+      - 'GELSENKIRCHEN SCHLEUSE UW — RHEIN-HERNE-KANAL': rhein-herne-kanal-gelsenkirchen-schleuse-uw
+      - 'GENTHIN — ELBE-HAVEL-KANAL': elbe-havel-kanal-genthin
+      - 'GEVERSDORF BRÜCKE — OSTE': oste-geversdorf-brucke
+      - 'GIESSEN KLÄRWERK — LAHN': lahn-giessen-klarwerk
+      - 'GLÜCKSTADT — ELBE': elbe-gluckstadt
+      - 'GNEVSDORF EP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-gnevsdorf-ep
+      - 'GNEVSDORF OP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-gnevsdorf-op
+      - 'GORLEBEN — ELBE': elbe-gorleben
+      - 'GRABOW OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-grabow-op
+      - 'GRAFENBRÜCK OP — FINOWKANAL': finowkanal-grafenbruck-op
+      - 'GRAUERORT REEDE — ELBE': elbe-grauerort-reede
+      - 'GREBENAU — FULDA': fulda-grebenau
+      - 'GREIFSWALD-WIECK — OSTSEE': ostsee-greifswald-wieck
+      - 'GREIFSWALDER OIE — OSTSEE': ostsee-greifswalder-oie
+      - 'GREIN — DONAU': donau-grein
+      - 'GREVENMACHER OP — MOSEL': mosel-grevenmacher-op
+      - 'GREVENMACHER UP — MOSEL': mosel-grevenmacher-up
+      - 'GROPPENBRUCH — DORTMUND-EMS-KANAL': dortmund-ems-kanal-groppenbruch
+      - 'GROSS ROSENBURG — SAALE': saale-gross-rosenburg
+      - 'GROSSE TRÄNKE WEHR OP — MÜGGELSPREE': muggelspree-grosse-tranke-wehr-op
+      - 'GROSSE TRÄNKE WEHR UP — MÜGGELSPREE': muggelspree-grosse-tranke-wehr-up
+      - 'GROSSE WESERBRÜCKE — WESER': weser-grosse-weserbrucke
+      - 'GRÖNHUDE — STÖR': stor-gronhude
+      - 'GRÜTZ OP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-grutz-op
+      - 'GRÜTZ UP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-grutz-up
+      - 'GUNDELSHEIM UP — NECKAR': neckar-gundelsheim-up
+      - 'GUNTERSHAUSEN — FULDA': fulda-guntershausen
+      - 'GUTTENBACH SCHLEUSE UP — NECKAR': neckar-guttenbach-schleuse-up
+      - 'GW-PWDRFP 01 — DYHRSSENMOOR': dyhrssenmoor-gw-pwdrfp-01
+      - 'GW-PWDRFP 02 — DYHRSSENMOOR': dyhrssenmoor-gw-pwdrfp-02
+      - 'GW-PWDRFP 03 — DYHRSSENMOOR': dyhrssenmoor-gw-pwdrfp-03
+      - 'GW-PWDRFP 04 — DYHRSSENMOOR': dyhrssenmoor-gw-pwdrfp-04
+      - 'GW-PWDRFP 05 — DYHRSSENMOOR': dyhrssenmoor-gw-pwdrfp-05
+      - 'GW-PWDRFP 06 — DYHRSSENMOOR': dyhrssenmoor-gw-pwdrfp-06
+      - 'GW-PWDRFP 07 — DYHRSSENMOOR': dyhrssenmoor-gw-pwdrfp-07
+      - 'GW-PWDRFP 08 — DYHRSSENMOOR': dyhrssenmoor-gw-pwdrfp-08
+      - 'GW-PWDRFP 09 — DYHRSSENMOOR': dyhrssenmoor-gw-pwdrfp-09
+      - 'GÜDINGEN OP — SAAR': saar-gudingen-op
+      - 'GÜDINGEN UP — SAAR': saar-gudingen-up
+      - 'GÜLPE OP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-gulpe-op
+      - 'GÜRITZ OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-guritz-op
+      - 'HAHLEN — MITTELLANDKANAL': mittellandkanal-hahlen
+      - 'HAHNÖFER SAND WEST SIEL — ELBE': elbe-hahnofer-sand-west-siel
+      - 'HALDENSLEBEN — MITTELLANDKANAL': mittellandkanal-haldensleben
+      - 'HAMBURG ST. PAULI — ELBE': elbe-hamburg-st-pauli
+      - 'HAMBURG-HARBURG — ELBE': elbe-hamburg-harburg
+      - 'HAMELN WEHRBERGEN — WESER': weser-hameln-wehrbergen
+      - 'HAMM OW — DATTELN-HAMM-KANAL': datteln-hamm-kanal-hamm-ow
+      - 'HAMM UW — DATTELN-HAMM-KANAL': datteln-hamm-kanal-hamm-uw
+      - 'HANAU BRÜCKE DFH — MAIN': main-hanau-brucke-dfh
+      - 'HANN. LIST — MITTELLANDKANAL': mittellandkanal-hann-list
+      - 'HANN.MUENDEN — WESER': weser-hann-muenden
+      - 'HANWEILER — SAAR': saar-hanweiler
+      - 'HASEHUBBRÜCKE — DORTMUND-EMS-KANAL': dortmund-ems-kanal-hasehubbrucke
+      - 'HASSMERSHEIM AMS — NECKAR': neckar-hassmersheim-ams
+      - 'HATTINGEN — RUHR': ruhr-hattingen
+      - 'HAVELBERG EP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-havelberg-ep
+      - 'HAVELBERG STADT — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-havelberg-stadt
+      - 'HAVELBERG UP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-havelberg-up
+      - 'HECHTHAUSEN — OSTE': oste-hechthausen
+      - 'HEIDELBERG UP — NECKAR': neckar-heidelberg-up
+      - 'HEILBRONN SCHLEUSE UP — NECKAR': neckar-heilbronn-schleuse-up
+      - 'HEILIGENHAFEN — OSTSEE': ostsee-heiligenhafen
+      - 'HELDRA — WERRA': werra-heldra
+      - 'HELGOLAND BINNENHAFEN — NORDSEE': nordsee-helgoland-binnenhafen
+      - 'HELGOLAND SÜDHAFEN — NORDSEE': nordsee-helgoland-sudhafen
+      - 'HELMINGHAUSEN — DIEMEL': diemel-helminghausen
+      - 'HENRICHENBURG OW — DORTMUND-EMS-KANAL': dortmund-ems-kanal-henrichenburg-ow
+      - 'HENRICHENBURG UW — DORTMUND-EMS-KANAL': dortmund-ems-kanal-henrichenburg-uw
+      - 'HERBRUM HAFENDAMM — DORTMUND-EMS-KANAL': dortmund-ems-kanal-herbrum-hafendamm
+      - 'HERNE OW — RHEIN-HERNE-KANAL': rhein-herne-kanal-herne-ow
+      - 'HERNE UW — RHEIN-HERNE-KANAL': rhein-herne-kanal-herne-uw
+      - 'HERRENDURCHSTICH — TRAVE': trave-herrendurchstich
+      - 'HERRENHAUSEN — LEINE': leine-herrenhausen
+      - 'HERZHAUSEN — ITTER ZUR EDER': itter-zur-eder-herzhausen
+      - 'HESSIGHEIM SCHLEUSE UP — NECKAR': neckar-hessigheim-schleuse-up
+      - 'HETLINGEN — ELBE': elbe-hetlingen
+      - 'HILKENBROOK — KÜSTENKANAL': kustenkanal-hilkenbrook
+      - 'HIMMELPFORT OP — LYCHENER GEWÄSSER': lychener-gewasser-himmelpfort-op
+      - 'HIMMELPFORT UP — LYCHENER GEWÄSSER': lychener-gewasser-himmelpfort-up
+      - 'HIRSCHHORN SCHLEUSE UP — NECKAR': neckar-hirschhorn-schleuse-up
+      - 'HITZACKER — ELBE': elbe-hitzacker
+      - 'HOFEN SCHLEUSE UP — NECKAR': neckar-hofen-schleuse-up
+      - 'HOFKIRCHEN — DONAU': donau-hofkirchen
+      - 'HOHENSAATEN OST AP — VERBINDUNGSKANAL HOHENSAATEN': verbindungskanal-hohensaaten-hohensaaten-ost-ap
+      - 'HOHENSAATEN WEST AP — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-hohensaaten-west-ap
+      - 'HOHENSAATEN WEST BP — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-hohensaaten-west-bp
+      - 'HOHENSAATEN-FINOW — ODER': oder-hohensaaten-finow
+      - 'HOHNSTORF — ELBE': elbe-hohnstorf
+      - 'HOLLERICH SCHLEUSE OP — LAHN': lahn-hollerich-schleuse-op
+      - 'HOLLERICH SCHLEUSE UP — LAHN': lahn-hollerich-schleuse-up
+      - 'HOLLERSIEL — HUNTE': hunte-hollersiel
+      - 'HOOKSIELPLATE — JADE': jade-hooksielplate
+      - 'HORKHEIM SCHLEUSE UP — NECKAR': neckar-horkheim-schleuse-up
+      - 'HORKHEIM WEHR UP — NECKAR': neckar-horkheim-wehr-up
+      - 'HORNEBURG — LÜHE': luhe-horneburg
+      - 'HOYA — WESER': weser-hoya
+      - 'HUNDSMÜHLEN — KÜSTENKANAL': kustenkanal-hundsmuhlen
+      - 'HUNTEBRÜCK — HUNTE': hunte-huntebruck
+      - 'HUSUM — NORDSEE': nordsee-husum
+      - 'HÖRNUM — NORDSEE': nordsee-hornum
+      - 'HÖRSTEL — MITTELLANDKANAL': mittellandkanal-horstel
+      - 'HÖXTER — WESER': weser-hoxter
+      - 'HÜNXE SCHLEUSE OW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-hunxe-schleuse-ow
+      - 'HÜNXE SCHLEUSE UW — WESEL-DATTELN-KANAL': wesel-datteln-kanal-hunxe-schleuse-uw
+      - 'IFFEZHEIM — RHEIN': rhein-iffezheim
+      - 'IJSSELKOP — IJSSEL': ijssel-ijsselkop
+      - 'ILMENAU SPERRWERK AP — ILMENAU': ilmenau-ilmenau-sperrwerk-ap
+      - 'INGOLSTADT LUITPOLDSTRASSE — DONAU': donau-ingolstadt-luitpoldstrasse
+      - 'INTSCHEDE — WESER': weser-intschede
+      - 'ITZEHOE HAFEN — STÖR': stor-itzehoe-hafen
+      - 'JADE-WESER-PORT — JADE': jade-jade-weser-port
+      - 'JARMEN — PEENE': peene-jarmen
+      - 'KACHLET SCHLEUSE UP — DONAU': donau-kachlet-schleuse-up
+      - 'KACHLET WEHR UP — DONAU': donau-kachlet-wehr-up
+      - 'KADE — ELBE-HAVEL-KANAL': elbe-havel-kanal-kade
+      - 'KALKOFEN NEU — LAHN': lahn-kalkofen-neu
+      - 'KALKOFEN SCHLEUSE OP — LAHN': lahn-kalkofen-schleuse-op
+      - 'KANALBRÜCKE — MITTELLANDKANAL': mittellandkanal-kanalbrucke
+      - 'KANNENBURG OP — TEMPLINER GEWÄSSER': templiner-gewasser-kannenburg-op
+      - 'KANNENBURG UP — TEMPLINER GEWÄSSER': templiner-gewasser-kannenburg-up
+      - 'KANZEM OP — SAAR': saar-kanzem-op
+      - 'KANZEM UP — SAAR': saar-kanzem-up
+      - 'KAPPELN — OSTSEE': ostsee-kappeln
+      - 'KARLSHAFEN — WESER': weser-karlshafen
+      - 'KARLSHAGEN — KLEINES HAFF': kleines-haff-karlshagen
+      - 'KARNIN — KLEINES HAFF': kleines-haff-karnin
+      - 'KAUB — RHEIN': rhein-kaub
+      - 'KEHL-KRONENHOF — RHEIN': rhein-kehl-kronenhof
+      - 'KELHEIM DONAU — DONAU': donau-kelheim-donau
+      - 'KELHEIMWINZER — DONAU': donau-kelheimwinzer
+      - 'KERSDORF OP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-kersdorf-op
+      - 'KERSDORF UP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-kersdorf-up
+      - 'KETZIN — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-ketzin
+      - 'KIEL-HOLTENAU — OSTSEE': ostsee-kiel-holtenau
+      - 'KIENITZ — ODER': oder-kienitz
+      - 'KIENSTOCK — DONAU': donau-kienstock
+      - 'KIETZ — ODER': oder-kietz
+      - 'KLEIN LAASCH WEHR OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-klein-laasch-wehr-op
+      - 'KLEINHEUBACH — MAIN': main-kleinheubach
+      - 'KLEINMACHNOW OP — TELTOWKANAL': teltowkanal-kleinmachnow-op
+      - 'KLEINMACHNOW UP — TELTOWKANAL': teltowkanal-kleinmachnow-up
+      - 'KLEINOSTHEIM_WUK — MAIN': main-kleinostheim-wuk
+      - 'KLOSTER — OSTSEE': ostsee-kloster
+      - 'KNOCK — EMS': ems-knock
+      - 'KOBLENZ — RHEIN': rhein-koblenz
+      - 'KOBLENZ OP — MOSEL': mosel-koblenz-op
+      - 'KOBLENZ UP — MOSEL': mosel-koblenz-up
+      - 'KOBLENZ-LÜTZEL DFH — MOSEL': mosel-koblenz-lutzel-dfh
+      - 'KOCHENDORF SCHLEUSE UP — NECKAR': neckar-kochendorf-schleuse-up
+      - 'KOLLMAR — ELBE': elbe-kollmar
+      - 'KONSTANZ — BODENSEE': bodensee-konstanz
+      - 'KONSTANZ-RHEIN — RHEIN': rhein-konstanz-rhein
+      - 'KORNEUBURG — DONAU': donau-korneuburg
+      - 'KOSEROW — OSTSEE': ostsee-koserow
+      - 'KOTTHAUSEN — ITTER ZUR DIEMEL': itter-zur-diemel-kotthausen
+      - 'KRAUTSAND REEDE — ELBE': elbe-krautsand-reede
+      - 'KRIMPEN — LEK': lek-krimpen
+      - 'KROTZENBURG — MAIN': main-krotzenburg
+      - 'KRÜCKAU-SPERRWERK AP — ELBE': elbe-kruckau-sperrwerk-ap
+      - 'KRÜCKAU-SPERRWERK BP — KRÜCKAU': kruckau-kruckau-sperrwerk-bp
+      - 'KUMMERSDORF OP — STORKOWER GEWAESSER': storkower-gewaesser-kummersdorf-op
+      - 'KUMMERSDORF UP — STORKOWER GEWAESSER': storkower-gewaesser-kummersdorf-up
+      - 'KÖLN — RHEIN': rhein-koln
+      - 'LADENBURG WEHR UP — NECKAR': neckar-ladenburg-wehr-up
+      - 'LAHNSTEIN SCHLEUSE OP — LAHN': lahn-lahnstein-schleuse-op
+      - 'LAHNSTEIN SCHLEUSE UP — LAHN': lahn-lahnstein-schleuse-up
+      - 'LANGBALLIGAU — OSTSEE': ostsee-langballigau
+      - 'LANGEOOG — NORDSEE': nordsee-langeoog
+      - 'LAUFFEN — NECKAR': neckar-lauffen
+      - 'LAUFFEN SCHLEUSE UP — NECKAR': neckar-lauffen-schleuse-up
+      - 'LAUTERBACH — OSTSEE': ostsee-lauterbach
+      - 'LEDASPERRWERK UP — LEDA': leda-ledasperrwerk-up
+      - 'LEERORT — EMS': ems-leerort
+      - 'LEESENBRÜCK OP — FINOWKANAL': finowkanal-leesenbruck-op
+      - 'LEHMEN OP — MOSEL': mosel-lehmen-op
+      - 'LEHMEN UP — MOSEL': mosel-lehmen-up
+      - 'LEHNITZ OP — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-lehnitz-op
+      - 'LEHNITZ UP — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-lehnitz-up
+      - 'LENZEN — ELBE': elbe-lenzen
+      - 'LETZTER HELLER — WERRA': werra-letzter-heller
+      - 'LEUCHTTURM ALTE WESER — WESER': weser-leuchtturm-alte-weser
+      - 'LEUN NEU — LAHN': lahn-leun-neu
+      - 'LEWITZ OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-lewitz-op
+      - 'LEXFÄHRE OBERWASSER — EIDER': eider-lexfahre-oberwasser
+      - 'LEXFÄHRE UNTERWASSER — EIDER': eider-lexfahre-unterwasser
+      - 'LIEBENAU — WESER': weser-liebenau
+      - 'LIEBENWALDE OP — MALZER KANAL': malzer-kanal-liebenwalde-op
+      - 'LIEBENWALDE UP — MALZER KANAL': malzer-kanal-liebenwalde-up
+      - 'LIEPE OP — FINOWKANAL': finowkanal-liepe-op
+      - 'LIEPE UP — FINOWKANAL': finowkanal-liepe-up
+      - 'LIMBURG SCHLEUSE UP — LAHN': lahn-limburg-schleuse-up
+      - 'LINGEN-DARME — EMS': ems-lingen-darme
+      - 'LISDORF OP — SAAR': saar-lisdorf-op
+      - 'LISDORF UP — SAAR': saar-lisdorf-up
+      - 'LIST AUF SYLT — NORDSEE': nordsee-list-auf-sylt
+      - 'LOBITH — RHEIN': rhein-lobith
+      - 'LOHNDE — MITTELLANDKANAL': mittellandkanal-lohnde
+      - 'LOUNY — OHRE': ohre-louny
+      - 'LT ALTE WESER (RADAR) — WESER': weser-lt-alte-weser-radar
+      - 'LT KIEL — OSTSEE': ostsee-lt-kiel
+      - 'LÜBBECKE — MITTELLANDKANAL': mittellandkanal-lubbecke
+      - 'LÜBECK-BAUHOF — TRAVE': trave-lubeck-bauhof
+      - 'LÜBZ OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-lubz-op
+      - 'LÜDINGHAUSEN — DORTMUND-EMS-KANAL': dortmund-ems-kanal-ludinghausen
+      - 'LÜHORT — ELBE': elbe-luhort
+      - 'LÜHORT LFK — LÜHE': luhe-luhort-lfk
+      - 'LÜNE — ILMENAU': ilmenau-lune
+      - 'LÜNEBURG — ELBESEITENKANAL': elbeseitenkanal-luneburg
+      - 'LÜNEBURG OW — ELBESEITENKANAL': elbeseitenkanal-luneburg-ow
+      - 'LÜNEBURG UW — ELBESEITENKANAL': elbeseitenkanal-luneburg-uw
+      - 'MAGDEBURG-BUCKAU — ELBE': elbe-magdeburg-buckau
+      - 'MAGDEBURG-RO NWS — ROTHENSEER-VERBINDUNGSKANAL': rothenseer-verbindungskanal-magdeburg-ro-nws
+      - 'MAGDEBURG-STROMBRÜCKE — ELBE': elbe-magdeburg-strombrucke
+      - 'MAINFLINGEN — MAIN': main-mainflingen
+      - 'MAINZ — RHEIN': rhein-mainz
+      - 'MALCHOW WEHR OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-malchow-wehr-op
+      - 'MALLISS OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-malliss-op
+      - 'MALLISS UP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-malliss-up
+      - 'MANNHEIM — RHEIN': rhein-mannheim
+      - 'MANNHEIM NECKAR — NECKAR': neckar-mannheim-neckar
+      - 'MARBACH SCHLEUSE UP — NECKAR': neckar-marbach-schleuse-up
+      - 'MARBACH WEHR UP — NECKAR': neckar-marbach-wehr-up
+      - 'MARBURG — LAHN': lahn-marburg
+      - 'MARIENLEUCHTE — OSTSEE': ostsee-marienleuchte
+      - 'MARIENTHAL OP — WENTOW-GEWÄSSER': wentow-gewasser-marienthal-op
+      - 'MARIENTHAL UP — WENTOW-GEWÄSSER': wentow-gewasser-marienthal-up
+      - 'MARKLENDORF — ALLER': aller-marklendorf
+      - 'MAUTHAUSEN — DONAU': donau-mauthausen
+      - 'MAXAU — RHEIN': rhein-maxau
+      - 'MEHRING AMS — MOSEL': mosel-mehring-ams
+      - 'MEHRUM — MITTELLANDKANAL': mittellandkanal-mehrum
+      - 'MEISSEN — ELBE': elbe-meissen
+      - 'MELLUMPLATE — JADE': jade-mellumplate
+      - 'MESCHERIN — WESTODER': westoder-mescherin
+      - 'METTLACH OP — SAAR': saar-mettlach-op
+      - 'METTLACH UP — SAAR': saar-mettlach-up
+      - 'MINDEN — MITTELLANDKANAL': mittellandkanal-minden
+      - 'MINSENER OOG — NORDSEE': nordsee-minsener-oog
+      - 'MIROW OP — MÜRITZ-HAVEL-WASSERSTRASSE': muritz-havel-wasserstrasse-mirow-op
+      - 'MIROW UP — MÜRITZ-HAVEL-WASSERSTRASSE': muritz-havel-wasserstrasse-mirow-up
+      - 'MITTELGRUND — NORDSEE': nordsee-mittelgrund
+      - 'MÖLLN — ELBE-LÜBECK-KANAL': elbe-lubeck-kanal-molln
+      - 'MÜDEN OP — MOSEL': mosel-muden-op
+      - 'MÜDEN UP — MOSEL': mosel-muden-up
+      - 'MÜGGENDORF — ELBE': elbe-muggendorf
+      - 'MÜHLBERG — ELBE': elbe-muhlberg
+      - 'MÜNSTER OW — DORTMUND-EMS-KANAL': dortmund-ems-kanal-munster-ow
+      - 'MÜNSTER UW — DORTMUND-EMS-KANAL': dortmund-ems-kanal-munster-uw
+      - 'NASSAU SCHLEUSE OP — LAHN': lahn-nassau-schleuse-op
+      - 'NASSAU SCHLEUSE UP — LAHN': lahn-nassau-schleuse-up
+      - 'NECKARGEMÜND SCHLEUSE UP — NECKAR': neckar-neckargemund-schleuse-up
+      - 'NECKARSTEINACH SCHLEUSE UP — NECKAR': neckar-neckarsteinach-schleuse-up
+      - 'NECKARSULM WEHR UP — NECKAR': neckar-neckarsulm-wehr-up
+      - 'NECKARZIMMERN SCHLEUSE UP — NECKAR': neckar-neckarzimmern-schleuse-up
+      - 'NEU DARCHAU — ELBE': elbe-neu-darchau
+      - 'NEU KALLISS OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-neu-kalliss-op
+      - 'NEUBURG OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-neuburg-op
+      - 'NEUE MÜHLE SCHLEUSE OP — DAHME-WASSERSTRASSE': dahme-wasserstrasse-neue-muhle-schleuse-op
+      - 'NEUE MÜHLE SCHLEUSE UP — DAHME-WASSERSTRASSE': dahme-wasserstrasse-neue-muhle-schleuse-up
+      - 'NEUENDORF HAFEN — OSTSEE': ostsee-neuendorf-hafen
+      - 'NEUENSEER SCHLEUSENFLETH SIEL — OSTE': oste-neuenseer-schleusenfleth-siel
+      - 'NEUHAUS OP — NEUHAUSER SPEISEKANAL': neuhauser-speisekanal-neuhaus-op
+      - 'NEUHAUS UP — NEUHAUSER SPEISEKANAL': neuhauser-speisekanal-neuhaus-up
+      - 'NEUSTADT — LEINE': leine-neustadt
+      - 'NEUSTADT — OSTSEE': ostsee-neustadt
+      - 'NEUSTADT GLEWE OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-neustadt-glewe-op
+      - 'NEUWERBEN EP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-neuwerben-ep
+      - 'NEUWIED STADT — RHEIN': rhein-neuwied-stadt
+      - 'NIEDERBIEL SCHLEUSE KANAL OP — LAHN': lahn-niederbiel-schleuse-kanal-op
+      - 'NIEDERBLOCKLAND — WÜMME': wumme-niederblockland
+      - 'NIEDERFINOW SHW OP — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-niederfinow-shw-op
+      - 'NIEDERFINOW SHW UP — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-niederfinow-shw-up
+      - 'NIEDERWINZER — DONAU': donau-niederwinzer
+      - 'NIEGRIPP AP — ELBE': elbe-niegripp-ap
+      - 'NIEGRIPP BP — NIEGRIPPER VERBINDUNGSKANAL': niegripper-verbindungskanal-niegripp-bp
+      - 'NIENBRÜGGE — MITTELLANDKANAL': mittellandkanal-nienbrugge
+      - 'NIENBURG — WESER': weser-nienburg
+      - 'NIENBURG (SAALE) — SAALE': saale-nienburg-saale
+      - 'NIERSTEIN-OPPENHEIM — RHEIN': rhein-nierstein-oppenheim
+      - 'NIJMEGEN HAVEN — WAAL': waal-nijmegen-haven
+      - 'NOK BREIHOLZ — NORD-OSTSEE-KANAL': nord-ostsee-kanal-nok-breiholz
+      - 'NOK BRUNSBÜTTEL — NORD-OSTSEE-KANAL': nord-ostsee-kanal-nok-brunsbuttel
+      - 'NOK DÜKERSWISCH — NORD-OSTSEE-KANAL': nord-ostsee-kanal-nok-dukerswisch
+      - 'NOK KIEL AUSSEN — NORD-OSTSEE-KANAL': nord-ostsee-kanal-nok-kiel-aussen
+      - 'NOK KIEL BINNEN — NORD-OSTSEE-KANAL': nord-ostsee-kanal-nok-kiel-binnen
+      - 'NOK KÖNIGSFÖRDE — NORD-OSTSEE-KANAL': nord-ostsee-kanal-nok-konigsforde
+      - 'NOK RENDSBURG — NORD-OSTSEE-KANAL': nord-ostsee-kanal-nok-rendsburg
+      - 'NORDENHAM — WESER': weser-nordenham
+      - 'NORDERNEY RIFFGAT — NORDSEE': nordsee-norderney-riffgat
+      - 'NORDFELD OBERWASSER — EIDER': eider-nordfeld-oberwasser
+      - 'NORDFELD UNTERWASSER — EIDER': eider-nordfeld-unterwasser
+      - 'OBERESSLINGEN SCHLEUSE UP — NECKAR': neckar-oberesslingen-schleuse-up
+      - 'OBERESSLINGEN WEHR UP — NECKAR': neckar-oberesslingen-wehr-up
+      - 'OBERHAUSEN SCHLEUSE OW — RHEIN-HERNE-KANAL': rhein-herne-kanal-oberhausen-schleuse-ow
+      - 'OBERHAUSEN SCHLEUSE UW — RHEIN-HERNE-KANAL': rhein-herne-kanal-oberhausen-schleuse-uw
+      - 'OBERNAU — MAIN': main-obernau
+      - 'OBERNDORF — DONAU': donau-oberndorf
+      - 'OBERTÜRKHEIM SCHLEUSE UP — NECKAR': neckar-oberturkheim-schleuse-up
+      - 'OBERWINTER — RHEIN': rhein-oberwinter
+      - 'OESTRICH — RHEIN': rhein-oestrich
+      - 'OHV KM 1.467 (BLAUES WUNDER) — ORANIENBURGER HAVEL': oranienburger-havel-ohv-km-1-467-blaues-wunder
+      - 'OHV KM 3.014 (HOCHSPANNUNG) — ORANIENBURGER HAVEL': oranienburger-havel-ohv-km-3-014-hochspannung
+      - 'OLDENBURG-DRIELAKE — HUNTE': hunte-oldenburg-drielake
+      - 'OSLEBSHAUSEN — WESER': weser-oslebshausen
+      - 'OSLOSS — ELBESEITENKANAL': elbeseitenkanal-osloss
+      - 'OSTE-SPERRWERK AP — OSTE': oste-oste-sperrwerk-ap
+      - 'OSTE-SPERRWERK BP — OSTE': oste-oste-sperrwerk-bp
+      - 'OSTERIFF MPM — ELBE': elbe-osteriff-mpm
+      - 'OTTENHEIM — RHEIN': rhein-ottenheim
+      - 'OTTERNDORF MPM — ELBE': elbe-otterndorf-mpm
+      - 'OVER — ELBE': elbe-over
+      - 'PANNERDENSE KOP — RHEIN': rhein-pannerdense-kop
+      - 'PAPENBURG — EMS': ems-papenburg
+      - 'PARCHIM GÜTE — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-parchim-gute
+      - 'PAREY EP — PAREYER VERBINDUNGSKANAL': pareyer-verbindungskanal-parey-ep
+      - 'PAREY UP — PAREYER VERBINDUNGSKANAL': pareyer-verbindungskanal-parey-up
+      - 'PASSAU DONAU — DONAU': donau-passau-donau
+      - 'PASSAU ILZSTADT — DONAU': donau-passau-ilzstadt
+      - 'PASSAU LUITPOLDBRÜCKE DFH — DONAU': donau-passau-luitpoldbrucke-dfh
+      - 'PASSAU STEINBACHBRÜCKE DFH — DONAU': donau-passau-steinbachbrucke-dfh
+      - 'PELLWORM ANLEGER — NORDSEE': nordsee-pellworm-anleger
+      - 'PERL — MOSEL': mosel-perl
+      - 'PETERSHAGEN — WESER': weser-petershagen
+      - 'PFATTER — DONAU': donau-pfatter
+      - 'PFELLING — DONAU': donau-pfelling
+      - 'PHILIPPSBURG — RHEIN': rhein-philippsburg
+      - 'PINNAU-SPERRWERK AP — ELBE': elbe-pinnau-sperrwerk-ap
+      - 'PINNAU-SPERRWERK BP — PINNAU': pinnau-pinnau-sperrwerk-bp
+      - 'PIRNA — ELBE': elbe-pirna
+      - 'PLAU OP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-plau-op
+      - 'PLAU UP — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-plau-up
+      - 'PLAUE OP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-plaue-op
+      - 'PLAUE UP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-plaue-up
+      - 'PLEIDELSHEIM SCHLEUSE UP — NECKAR': neckar-pleidelsheim-schleuse-up
+      - 'PLITTERSDORF — RHEIN': rhein-plittersdorf
+      - 'PLOCHINGEN — NECKAR': neckar-plochingen
+      - 'POGUM — EMS': ems-pogum
+      - 'POPPENWEILER SCHLEUSE UP — NECKAR': neckar-poppenweiler-schleuse-up
+      - 'PORTA — WESER': weser-porta
+      - 'POTSDAM — POTSDAMER HAVEL': potsdamer-havel-potsdam
+      - 'PREDMERICE — JIZERA': jizera-predmerice
+      - 'PRELOUC — ELBE': elbe-prelouc
+      - 'PREROW — OSTSEE': ostsee-prerow
+      - 'PRETZSCH-MAUKEN — ELBE': elbe-pretzsch-mauken
+      - 'QUITZÖBEL OP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-quitzobel-op
+      - 'QUITZÖBEL UP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-quitzobel-up
+      - 'RAGÖSE OP — FINOWKANAL': finowkanal-ragose-op
+      - 'RATHENOW OP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-rathenow-op
+      - 'RATHENOW UP — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-rathenow-up
+      - 'RATZDORF — ODER': oder-ratzdorf
+      - 'RAUNHEIM — MAIN': main-raunheim
+      - 'RECHTENFLETH — WESER': weser-rechtenfleth
+      - 'RECKE — MITTELLANDKANAL': mittellandkanal-recke
+      - 'REES — RHEIN': rhein-rees
+      - 'REGENSBURG EISERNE BRÜCKE — DONAU': donau-regensburg-eiserne-brucke
+      - 'REHLINGEN OP — SAAR': saar-rehlingen-op
+      - 'REHLINGEN UP — SAAR': saar-rehlingen-up
+      - 'REITHÖRNE — HUNTE': hunte-reithorne
+      - 'RETHEM — ALLER': aller-rethem
+      - 'RHEDE — DORTMUND-EMS-KANAL': dortmund-ems-kanal-rhede
+      - 'RHEINE UNTERSCHLEUSE — EMS': ems-rheine-unterschleuse
+      - 'RHEINWEILER — RHEIN': rhein-rheinweiler
+      - 'RIEDENBURG_UP — MAIN-DONAU-KANAL': main-donau-kanal-riedenburg-up
+      - 'RIESA — ELBE': elbe-riesa
+      - 'RINTELN — WESER': weser-rinteln
+      - 'RISCHMÜHLE OP — SAALE': saale-rischmuhle-op
+      - 'RISCHMÜHLE UP — SAALE': saale-rischmuhle-up
+      - 'RITTERHUDE — HAMME': hamme-ritterhude
+      - 'ROBBENSÜDSTEERT — WESER': weser-robbensudsteert
+      - 'ROCKENAU SCHLEUSE UP — NECKAR': neckar-rockenau-schleuse-up
+      - 'ROCKENAU SKA — NECKAR': neckar-rockenau-ska
+      - 'RODENBERGER AUE-OST — MITTELLANDKANAL': mittellandkanal-rodenberger-aue-ost
+      - 'RODENBERGER AUE-WEST — MITTELLANDKANAL': mittellandkanal-rodenberger-aue-west
+      - 'ROGÄTZ — ELBE': elbe-rogatz
+      - 'ROSSDORF — ELBE-HAVEL-KANAL': elbe-havel-kanal-rossdorf
+      - 'ROSSLAU — ELBE': elbe-rosslau
+      - 'ROSTOCK MÜHLENDAMM OW — WARNOW': warnow-rostock-muhlendamm-ow
+      - 'ROSTOCK MÜHLENDAMM UW — WARNOW': warnow-rostock-muhlendamm-uw
+      - 'ROTENBURG — FULDA': fulda-rotenburg
+      - 'ROTHENBURG OP — SAALE': saale-rothenburg-op
+      - 'ROTHENBURG UP — SAALE': saale-rothenburg-up
+      - 'ROTHENSEE — ELBE': elbe-rothensee
+      - 'ROTTERDAM — NEUE MAAS': neue-maas-rotterdam
+      - 'RUDEN — OSTSEE': ostsee-ruden
+      - 'RUHLSDORF OP — FINOWKANAL': finowkanal-ruhlsdorf-op
+      - 'RUHRWEHR OW — RUHR': ruhr-ruhrwehr-ow
+      - 'RUNKEL SCHLEUSE UP — LAHN': lahn-runkel-schleuse-up
+      - 'RUSBEND — MITTELLANDKANAL': mittellandkanal-rusbend
+      - 'RUST — RHEIN': rhein-rust
+      - 'RUTHENSTROM-SPERRWERK — RUTHENSTROM': ruthenstrom-ruthenstrom-sperrwerk
+      - 'RUWER — MOSEL': mosel-ruwer
+      - 'RÖPZIG — SAALE': saale-ropzig
+      - 'RÜHEN — MITTELLANDKANAL': mittellandkanal-ruhen
+      - 'RÜHLE — EMS': ems-ruhle
+      - 'SAARBRÜCKEN OP — SAAR': saar-saarbrucken-op
+      - 'SAARBRÜCKEN UP — SAAR': saar-saarbrucken-up
+      - 'SACHSENHAUSEN OP — ORANIENBURGER KANAL': oranienburger-kanal-sachsenhausen-op
+      - 'SACHSENHAUSEN UP — ORANIENBURGER KANAL': oranienburger-kanal-sachsenhausen-up
+      - 'SANDAU — ELBE': elbe-sandau
+      - 'SANKT ALDEGUND OP — MOSEL': mosel-sankt-aldegund-op
+      - 'SANKT ALDEGUND UP — MOSEL': mosel-sankt-aldegund-up
+      - 'SANKT ARNUAL — SAAR': saar-sankt-arnual
+      - 'SANKT GOAR — RHEIN': rhein-sankt-goar
+      - 'SASSNITZ — OSTSEE': ostsee-sassnitz
+      - 'SCHARHÖRN — NORDSEE': nordsee-scharhorn
+      - 'SCHARLEUK — ELBE': elbe-scharleuk
+      - 'SCHEIDT SCHLEUSE OP — LAHN': lahn-scheidt-schleuse-op
+      - 'SCHEIDT SCHLEUSE UP — LAHN': lahn-scheidt-schleuse-up
+      - 'SCHILLIG — JADE': jade-schillig
+      - 'SCHLAGENTHINER STREMME — ELBE-HAVEL-KANAL': elbe-havel-kanal-schlagenthiner-stremme
+      - 'SCHLEIMÜNDE SP — OSTSEE': ostsee-schleimunde-sp
+      - 'SCHLESWIG — OSTSEE': ostsee-schleswig
+      - 'SCHLEUSE ROTHENSEE UP — ROTHENSEER-VERBINDUNGSKANAL': rothenseer-verbindungskanal-schleuse-rothensee-up
+      - 'SCHLOSSBRÜCKE MÜLHEIM — RUHR': ruhr-schlossbrucke-mulheim
+      - 'SCHMITTLOTHEIM — EDER': eder-schmittlotheim
+      - 'SCHNACKENBURG — ELBE': elbe-schnackenburg
+      - 'SCHODEN OP — SAAR': saar-schoden-op
+      - 'SCHODEN SKA — SAAR': saar-schoden-ska
+      - 'SCHODEN UP — SAAR': saar-schoden-up
+      - 'SCHULAU — ELBE': elbe-schulau
+      - 'SCHWABELWEIS — DONAU': donau-schwabelweis
+      - 'SCHWABENHEIM SCHLEUSE UP — NECKAR': neckar-schwabenheim-schleuse-up
+      - 'SCHWARMSTEDT — LEINE': leine-schwarmstedt
+      - 'SCHWEDT SCHLEUSE AP — SCHWEDTER QUERFAHRT': schwedter-querfahrt-schwedt-schleuse-ap
+      - 'SCHWEDT SCHLEUSE BP — HAVEL-ODER-WASSERSTRASSE': havel-oder-wasserstrasse-schwedt-schleuse-bp
+      - 'SCHWEDT-ODERBRÜCKE — ODER': oder-schwedt-oderbrucke
+      - 'SCHWEINFURT NEUER HAFEN — MAIN': main-schweinfurt-neuer-hafen
+      - 'SCHWERIN WERDERBRÜCKE — STÖR-WASSERSTRASSE': stor-wasserstrasse-schwerin-werderbrucke
+      - 'SCHWINGE-SPERRWERK — SCHWINGE': schwinge-schwinge-sperrwerk
+      - 'SCHÖNA — ELBE': elbe-schona
+      - 'SCHÖNEBECK — ELBE': elbe-schonebeck
+      - 'SCHÖNEWORTH SIEL — ELBE': elbe-schoneworth-siel
+      - 'SCHÖNWALDE OP — HAVELKANAL': havelkanal-schonwalde-op
+      - 'SCHÖNWALDE UP — HAVELKANAL': havelkanal-schonwalde-up
+      - 'SCHÖPFSTELLE — ELBE': elbe-schopfstelle
+      - 'SEEMANNSHÖFT — ELBE': elbe-seemannshoft
+      - 'SEHNDE — MITTELLANDKANAL': mittellandkanal-sehnde
+      - 'SERRIG OP — SAAR': saar-serrig-op
+      - 'SERRIG UP — SAAR': saar-serrig-up
+      - 'SPEYER — RHEIN': rhein-speyer
+      - 'SPIEKEROOG — NORDSEE': nordsee-spiekeroog
+      - 'STADERSAND — ELBE': elbe-stadersand
+      - 'STADTBREDIMUS OP — MOSEL': mosel-stadtbredimus-op
+      - 'STADTBREDIMUS UP — MOSEL': mosel-stadtbredimus-up
+      - 'STAHLBRODE — OSTSEE': ostsee-stahlbrode
+      - 'STECHER OP — FINOWKANAL': finowkanal-stecher-op
+      - 'STEINBACH — MAIN': main-steinbach
+      - 'STOLZENAU — WESER': weser-stolzenau
+      - 'STORKAU — ELBE': elbe-storkau
+      - 'STORKOW OP — STORKOWER GEWAESSER': storkower-gewaesser-storkow-op
+      - 'STORKOW UP — STORKOWER GEWAESSER': storkower-gewaesser-storkow-up
+      - 'STRALSUND — OSTSEE': ostsee-stralsund
+      - 'STRASEN OP — MÜRITZ-HAVEL-WASSERSTRASSE': muritz-havel-wasserstrasse-strasen-op
+      - 'STRASEN UP — MÜRITZ-HAVEL-WASSERSTRASSE': muritz-havel-wasserstrasse-strasen-up
+      - 'STROHAUSER PLATE OST — WESER': weser-strohauser-plate-ost
+      - 'STÖR-SPERRWERK AP — ELBE': elbe-stor-sperrwerk-ap
+      - 'STÖR-SPERRWERK BP — STÖR': stor-stor-sperrwerk-bp
+      - 'STÜTZKOW — ODER': oder-stutzkow
+      - 'SÜLFELD — MITTELLANDKANAL': mittellandkanal-sulfeld
+      - 'SÜLFELD OW — MITTELLANDKANAL': mittellandkanal-sulfeld-ow
+      - 'SÜLFELD UW — MITTELLANDKANAL': mittellandkanal-sulfeld-uw
+      - 'TANGERMÜNDE — ELBE': elbe-tangermunde
+      - 'TEMPLIN OP — TEMPLINER GEWÄSSER': templiner-gewasser-templin-op
+      - 'TEMPLIN UP — TEMPLINER GEWÄSSER': templiner-gewasser-templin-up
+      - 'TERBORG — EMS': ems-terborg
+      - 'THEBNERSTRASSL — DONAU': donau-thebnerstrassl
+      - 'THIESSOW — OSTSEE': ostsee-thiessow
+      - 'THUNE — MITTELLANDKANAL': mittellandkanal-thune
+      - 'TIECKOW — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-tieckow
+      - 'TIMMENDORF POEL — OSTSEE': ostsee-timmendorf-poel
+      - 'TORGAU — ELBE': elbe-torgau
+      - 'TRAVEMÜNDE — TRAVE': trave-travemunde
+      - 'TRIER OP — MOSEL': mosel-trier-op
+      - 'TRIER UP — MOSEL': mosel-trier-up
+      - 'TROTHA OP — SAALE': saale-trotha-op
+      - 'TROTHA UP — SAALE': saale-trotha-up
+      - 'TRUNSTADT — MAIN': main-trunstadt
+      - 'TRÜBENGRABEN POLDER — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-trubengraben-polder
+      - 'TWIELENFLETH SIEL — ELBE': elbe-twielenfleth-siel
+      - 'TYNISTE — ORLICE': orlice-tyniste
+      - 'TÖNNING — EIDER': eider-tonning
+      - 'UECKERMÜNDE — KLEINES HAFF': kleines-haff-ueckermunde
+      - 'UELZEN — ELBESEITENKANAL': elbeseitenkanal-uelzen
+      - 'UELZEN OW — ELBESEITENKANAL': elbeseitenkanal-uelzen-ow
+      - 'UELZEN UW — ELBESEITENKANAL': elbeseitenkanal-uelzen-uw
+      - 'UETERSEN — PINNAU': pinnau-uetersen
+      - 'UNTERTÜRKHEIM SCHLEUSE UP — NECKAR': neckar-unterturkheim-schleuse-up
+      - 'VEGESACK — WESER': weser-vegesack
+      - 'VELSDORF — MITTELLANDKANAL': mittellandkanal-velsdorf
+      - 'VERSEN TRENNSPITZE — DORTMUND-EMS-KANAL': dortmund-ems-kanal-versen-trennspitze
+      - 'VERSEN WEHR OP — EMS': ems-versen-wehr-op
+      - 'VERSEN WEHRDURCHSTICH — EMS': ems-versen-wehrdurchstich
+      - 'VILSHOFEN — DONAU': donau-vilshofen
+      - 'VLOTHO — WESER': weser-vlotho
+      - 'VOCKERODE — ELBE': elbe-vockerode
+      - 'VORSFELDE — MITTELLANDKANAL': mittellandkanal-vorsfelde
+      - 'VOSSWINKEL OP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-vosswinkel-op
+      - 'VOSSWINKEL UP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-vosswinkel-up
+      - 'VRANANY — VLATAVA': vlatava-vranany
+      - 'VUREN — WAAL': waal-vuren
+      - 'WACHENDORF — EMS': ems-wachendorf
+      - 'WAHMBECK — WESER': weser-wahmbeck
+      - 'WALTROP — DATTELN-HAMM-KANAL': datteln-hamm-kanal-waltrop
+      - 'WANGEROOGE NORD — JADE': jade-wangerooge-nord
+      - 'WANGEROOGE OST — JADE': jade-wangerooge-ost
+      - 'WANGEROOGE WEST — JADE': jade-wangerooge-west
+      - 'WANNE EICKEL SCHLEUSE OW — RHEIN-HERNE-KANAL': rhein-herne-kanal-wanne-eickel-schleuse-ow
+      - 'WANNE EICKEL SCHLEUSE UW — RHEIN-HERNE-KANAL': rhein-herne-kanal-wanne-eickel-schleuse-uw
+      - 'WARBER GRABEN — MITTELLANDKANAL': mittellandkanal-warber-graben
+      - 'WAREN — MÜRITZ-ELDE-WASSERSTRASSE': muritz-elde-wasserstrasse-waren
+      - 'WARNAU POLDER — UNTERE HAVEL-WASSERSTRASSE': untere-havel-wasserstrasse-warnau-polder
+      - 'WARNEMÜNDE — OSTSEE': ostsee-warnemunde
+      - 'WASSERHORST — LESUM': lesum-wasserhorst
+      - 'WEENER — EMS': ems-weener
+      - 'WEHR GEESTHACHT OP — ELBE': elbe-wehr-geesthacht-op
+      - 'WEHR GEESTHACHT UP — ELBE': elbe-wehr-geesthacht-up
+      - 'WENDISCH RIETZ OP — STORKOWER GEWAESSER': storkower-gewaesser-wendisch-rietz-op
+      - 'WENDISCH RIETZ UP — STORKOWER GEWAESSER': storkower-gewaesser-wendisch-rietz-up
+      - 'WERNSDORF OP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-wernsdorf-op
+      - 'WERNSDORF UP — SPREE-ODER-WASSERSTRASSE': spree-oder-wasserstrasse-wernsdorf-up
+      - 'WERRIES OW — DATTELN-HAMM-KANAL': datteln-hamm-kanal-werries-ow
+      - 'WERTHEIM — MAIN': main-wertheim
+      - 'WESEL — RHEIN': rhein-wesel
+      - 'WESENBERG OP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-wesenberg-op
+      - 'WESENBERG UP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-wesenberg-up
+      - 'WESER — MITTELLANDKANAL': mittellandkanal-weser
+      - 'WESERWEHR OW — WESER': weser-weserwehr-ow
+      - 'WESERWEHR UW — WESER': weser-weserwehr-uw
+      - 'WESTSPANGE — SAAR': saar-westspange
+      - 'WETTIN OP — SAALE': saale-wettin-op
+      - 'WETTIN UP — SAALE': saale-wettin-up
+      - 'WHV ALTER VORHAFEN — JADE': jade-whv-alter-vorhafen
+      - 'WHV NEUER VORHAFEN — JADE': jade-whv-neuer-vorhafen
+      - 'WIEBLINGEN WEHR UP NEU — NECKAR': neckar-wieblingen-wehr-up-neu
+      - 'WILDUNGSMAUER — DONAU': donau-wildungsmauer
+      - 'WILHELMSBRÜCKE — DIEMEL': diemel-wilhelmsbrucke
+      - 'WILHERING — DONAU': donau-wilhering
+      - 'WINCHERINGEN — MOSEL': mosel-wincheringen
+      - 'WINTRICH OP — MOSEL': mosel-wintrich-op
+      - 'WINTRICH UP — MOSEL': mosel-wintrich-up
+      - 'WISCHHAFEN SPERRWERK — WISCHHAFENER SÜDERELBE': wischhafener-suderelbe-wischhafen-sperrwerk
+      - 'WISMAR-BAUMHAUS — OSTSEE': ostsee-wismar-baumhaus
+      - 'WITTDÜN — NORDSEE': nordsee-wittdun
+      - 'WITTENBERG — ELBE': elbe-wittenberg
+      - 'WITTENBERGE — ELBE': elbe-wittenberge
+      - 'WITTENBERGGÜTE — ELBE': elbe-wittenberggute
+      - 'WITTINGEN — ELBESEITENKANAL': elbeseitenkanal-wittingen
+      - 'WITTORF OP — ILMENAU': ilmenau-wittorf-op
+      - 'WITTORF UP — ILMENAU': ilmenau-wittorf-up
+      - 'WITTOWER FÄHRE — OSTSEE': ostsee-wittower-fahre
+      - 'WOLFSBRUCH OP — RHEINSBERGER GEWÄSSER': rheinsberger-gewasser-wolfsbruch-op
+      - 'WOLFSBRUCH UP — RHEINSBERGER GEWÄSSER': rheinsberger-gewasser-wolfsbruch-up
+      - 'WOLGAST — KLEINES HAFF': kleines-haff-wolgast
+      - 'WOLTERSDORF OP — RÜDERSDORFER GEWÄSSER': rudersdorfer-gewasser-woltersdorf-op
+      - 'WOLTERSDORF UP — RÜDERSDORFER GEWÄSSER': rudersdorfer-gewasser-woltersdorf-up
+      - 'WORMS — RHEIN': rhein-worms
+      - 'WUSTERWITZ OP — ELBE-HAVEL-KANAL': elbe-havel-kanal-wusterwitz-op
+      - 'WUSTERWITZ UP — ELBE-HAVEL-KANAL': elbe-havel-kanal-wusterwitz-up
+      - 'WÜRZBURG — MAIN': main-wurzburg
+      - 'ZALTBOMMEL — WAAL': waal-zaltbommel
+      - 'ZEHDENICK OP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-zehdenick-op
+      - 'ZEHDENICK UP — OBERE HAVEL-WASSERSTRASSE': obere-havel-wasserstrasse-zehdenick-up
+      - 'ZEHNERLOCH — NORDSEE': nordsee-zehnerloch
+      - 'ZELTINGEN OP — MOSEL': mosel-zeltingen-op
+      - 'ZELTINGEN UP — MOSEL': mosel-zeltingen-up
+      - 'ZERBEN OP — ELBE-HAVEL-KANAL': elbe-havel-kanal-zerben-op
+      - 'ZERBEN UP — ELBE-HAVEL-KANAL': elbe-havel-kanal-zerben-up
+      - 'ZIEGELHAUSEN AMS — NECKAR': neckar-ziegelhausen-ams
+      - 'ZOLLENSPIEKER — ELBE': elbe-zollenspieker
+  - keyname: author_bio
+    field_type: author_bio
+    name: About This Plugin
+    category: environment,nature
+    description: |
+      Wasserspiegel brings public river and waterway level readings to your TRMNL
+      display. It polls the open Wasserspiegel API, which collects current
+      measurements and ten-day observation history from Germany's PEGELONLINE
+      network, and turns them into a calm ePaper dashboard with station name,
+      river, kilometre, current level, one-day and three-day changes, and a
+      ten-day chart. Choose any station slug supported by the Wasserspiegel API
+      to follow the water near you, whether you are watching a river for
+      paddling, fishing, walking, or flood awareness. The layout adapts to TRMNL
+      OG and TRMNL X, dark mode, and the framework's built-in themes. Data is
+      provided by the public Wasserspiegel API and PEGELONLINE. This community
+      plugin is open source; use the project repository link for issues,
+      suggestions, and source code. Thanks to everyone maintaining open
+      hydrological data for Germany.
+    github_url: https://github.com/wasserspiegelinfo/wasserspiegel
