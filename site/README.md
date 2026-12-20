@@ -66,10 +66,19 @@ cf pages create \
 
 The Cloudflare Pages GitHub app must be installed on the `wasserspiegelinfo/wasserspiegel` repository before source connection succeeds. If `cf pages source connect` returns error `8000011`, install or reinstall the Cloudflare Pages GitHub integration in the Cloudflare dashboard and retry.
 
-Attach the custom domain once:
+Attach the custom domain and point the apex at Pages:
 
 ```sh
 cf pages domains create wasserspiegel --name wasserspiegel.info
+
+cf dns records create -z wasserspiegel.info --body '{
+  "type": "CNAME",
+  "name": "wasserspiegel.info",
+  "content": "wasserspiegel.pages.dev",
+  "ttl": 1,
+  "proxied": true,
+  "comment": "Cloudflare Pages wasserspiegel"
+}'
 ```
 
 After the project is connected, Cloudflare Pages builds and releases `site/` when `main` is updated. Feature branches get preview deployments. To trigger a production deployment from the current `main` branch manually:

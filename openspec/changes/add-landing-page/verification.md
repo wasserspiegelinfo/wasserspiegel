@@ -87,11 +87,18 @@ Full gate run on the built site at 320px, 768px, and 1440px, with the live Worke
 - PASS R-29: palette is paper, ink, river blue, plus one rust accent.
 - PASS R-31: color, layout, typography, spacing, panel treatment, and gauge scale each have a stated reason in the design.
 
-## Task 4.4: deployment status
+## Task 4.4: deployment verified
 
 - Worker `wasserspiegel-preview` deployed with `task worker:deploy` (`cf deploy`) on 2026-12-20.
 - Cloudflare applied the Worker trigger route `wasserspiegel.info/api/preview` in zone `wasserspiegel.info`.
 - Current Worker version ID: `6097404f-3af4-497c-9b2a-63752da35578`.
-- Cloudflare Pages project `wasserspiegel` was created with production branch `main` and destination directory `site`, and `wasserspiegel.info` was attached as a custom domain (domain status: initializing).
-- Connecting the GitHub source with `cf pages source connect` fails with Cloudflare API error `8000011`: the Cloudflare Pages GitHub installation is not available for this account/repository. It needs to be installed or reinstalled from the Cloudflare dashboard before GitHub-driven Pages deployments can run.
-- The production URL is not resolvable yet because the Pages custom domain is still initializing and no deployment has published `site/` to `main`. Once this branch is merged and the GitHub integration is connected, trigger a deployment and verify the production routes.
+- Cloudflare Pages project `wasserspiegel` is connected to GitHub repository `wasserspiegelinfo/wasserspiegel` on production branch `main`, with no build command and destination directory `site`.
+- PR #12 merged to `main` as commit `b134bdc8b144cb254699d74d8eccda0aa852b676`; Cloudflare Pages production deployment `be8edd24-0dfa-45e0-9d79-c2c78ee3884a` completed successfully.
+- DNS CNAME record `wasserspiegel.info` -> `wasserspiegel.pages.dev` is proxied; the Pages custom domain `wasserspiegel.info` is `active` with HTTP validation `active`.
+- Production checks via `curl --resolve wasserspiegel.info:443:104.21.83.196`:
+  - `/` returned HTTP 200 with title `Wasserspiegel: Wasserstände deutscher Flüsse für TRMNL und Apps`.
+  - `/en/` returned HTTP 200.
+  - `/styles.css`, `/main.js`, and `/favicon.svg` returned HTTP 200 from Pages.
+  - `/api/preview` returned HTTP 200 JSON from the Worker with live station `MANNHEIM`, latest `213 cm`, trends, and observations.
+- The local resolver still had a negative DNS cache entry during verification, so production requests used the Cloudflare edge IP directly. Public DNS (1.1.1.1) resolves the apex correctly.
+- Store URLs remain placeholders until the TRMNL recipe, Sailfish OS, and Android listings exist.
