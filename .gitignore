@@ -2,3 +2,5 @@ _build/
 report/
 .env
 .envrc
+node_modules/
+.cloudflare/

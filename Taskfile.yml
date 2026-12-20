@@ -34,3 +34,51 @@ tasks:
     desc: Run open-code-review against main
     cmds:
       - ocr review --from main --audience agent
+
+  site:test:
+    desc: Run the landing page tests
+    cmds:
+      - node --test tests/site.test.js
+
+  site:build:
+    desc: Build the static landing page into _build/site
+    cmds:
+      - rm -rf _build/site
+      - mkdir -p _build/site
+      - cp -R site/. _build/site/
+      - test -f _build/site/index.html
+      - test -f _build/site/en/index.html
+      - test -f _build/site/styles.css
+      - test -f _build/site/main.js
+      - test -f _build/site/config.js
+
+  site:dev:
+    desc: Build and serve the landing page locally with the preview Worker
+    interactive: true
+    cmds:
+      - task: site:build
+      - node bin/site-dev
+
+  site:deploy:
+    desc: Trigger a Cloudflare Pages build and deploy from main
+    deps: [site:build]
+    cmds:
+      - cf pages deployments create wasserspiegel --branch main
+
+  worker:test:
+    desc: Run the preview Worker tests
+    cmds:
+      - node --test worker/index.test.js
+
+  worker:dev:
+    desc: Run the preview Worker locally with cf
+    dir: worker
+    interactive: true
+    cmds:
+      - cf dev -- --port 8787
+
+  worker:deploy:
+    desc: Deploy the preview Worker with cf
+    dir: worker
+    cmds:
+      - cf deploy
