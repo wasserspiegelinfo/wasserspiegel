@@ -1,8 +1,4 @@
-*.wasm
-.spin/
 data/
 node_modules/
 .env
-
-app/search/*.wasm
-app/station/*.wasm
+.envrc

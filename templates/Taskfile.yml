@@ -3,8 +3,8 @@
 version: "3"
 
 vars:
-  STATION_ENDPOINT: "127.0.0.1:3000/stations"
-  STATION_ID: "57090802-c51a-4d09-8340-b4453cd0e1f5"
+  STATION_ENDPOINT: "127.0.0.1:3000/api/v1/stations"
+  STATION_ID: "rhein-mannheim"
 
 tasks:
   deps:
@@ -14,10 +14,8 @@ tasks:
   data:
     cmds:
       - echo "Fetching station data..."
-      - 'curl -s -H "Authorization: Bearer {{.SPIN_VARIABLE_API_KEY}}" "{{.STATION_ENDPOINT}}/{{.STATION_ID}}" -o data/station.json'
+      - 'curl -s "{{.STATION_ENDPOINT}}/{{.STATION_ID}}/summary" -o data/station.json'
     silent: true
-    requires:
-      vars: [SPIN_VARIABLE_API_KEY]
     preconditions:
       - sh: "test -d data"
         msg: "data directory is required to store the fetched station data."
