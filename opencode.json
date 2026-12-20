@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "trmnl": {
+      "type": "remote",
+      "url": "https://trmnl.com/mcp?api_key={env:TRMNL_MCP_API_KEY}",
+      "enabled": true
+    }
+  }
+}

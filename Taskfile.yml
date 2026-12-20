@@ -2,5 +2,23 @@
 
 version: "3"
 
-includes:
-  template: ./templates/Taskfile.yml
+tasks:
+  dev:
+    desc: Start the local TRMNL plugin preview
+    cmds:
+      - ./bin/trmnlp serve
+
+  build:
+    desc: Build the static preview files
+    cmds:
+      - ./bin/trmnlp build
+
+  lint:
+    desc: Lint the TRMNL plugin
+    cmds:
+      - ./bin/trmnlp lint
+
+  test:
+    desc: Run the TRMNL plugin tests
+    cmds:
+      - ./bin/trmnlp test
