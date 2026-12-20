@@ -35,21 +35,35 @@ RSpec.describe 'Wasserspiegel' do
   end
   let(:mocks) { { summary_url => { json: summary } } }
 
+  def expect_station_screen(screen)
+    expect(screen).to have_text('MANNHEIM')
+    expect(screen).to have_text('RHEIN')
+    expect(screen).to have_text('424.733')
+    expect(screen).to have_text('211')
+    expect(screen).to have_text('cm, current level')
+    expect(screen).to have_text('cm, 1day change')
+    expect(screen).to have_text('cm, 3day change')
+    expect(screen).to have_no_overflow
+    expect(screen).to have_no_problems
+    expect(screen).to have_no_leaked_text
+    expect(screen.evaluate('Highcharts.charts.filter(Boolean).length')).to eq(1)
+    expect(screen.evaluate('Highcharts.charts.find(Boolean).series[0].points.length')).to eq(observations.length)
+  end
+
   %w[og_plus v2].each do |device|
     it "renders station data on #{device}" do
-      screen = trmnl.render(device: device, mocks: mocks)
-
-      expect(screen).to have_text('MANNHEIM')
-      expect(screen).to have_text('RHEIN')
-      expect(screen).to have_text('424.733')
-      expect(screen).to have_text('211')
-      expect(screen).to have_text('cm, current level')
-      expect(screen).to have_text('cm, 1day change')
-      expect(screen).to have_text('cm, 3day change')
-      expect(screen).to have_no_overflow
-      expect(screen).to have_no_problems
-      expect(screen.evaluate('Highcharts.charts.find(Boolean).series[0].points.length')).to eq(observations.length)
+      expect_station_screen(trmnl.render(device: device, mocks: mocks))
     end
+  end
+
+  %w[black-and-yellow dark white-and-red].each do |theme|
+    it "renders station data with the #{theme} theme" do
+      expect_station_screen(trmnl.render(device: 'og_plus', theme: theme, mocks: mocks))
+    end
+  end
+
+  it 'renders station data in dark mode' do
+    expect_station_screen(trmnl.render(device: 'v2', dark_mode: true, mocks: mocks))
   end
 
   it 'renders the current level when trends are missing' do
