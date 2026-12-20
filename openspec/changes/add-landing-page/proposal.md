@@ -13,7 +13,7 @@
   - Display the default station (`rhein-mannheim`) with station name, river, kilometre, current level, 1-day and 3-day changes, and a 10-day chart rendered as inline SVG.
   - Include loading, empty, and upstream-error states, with a retry action for errors.
   - Keep preview data on the page, without loading TRMNL's framework or Highcharts.
-- Add a Cloudflare Worker endpoint at `/api/preview` that:
+- Add a Cloudflare Worker endpoint at `/api/preview` using the Cloudflare CLI (`cf`) and a typed `cloudflare.config.ts` configuration that:
   - Fetches the station summary from `https://api.wasserspiegel.info`, validates and reduces it to the fields the page renders, and returns JSON.
   - Caches successful responses for a short TTL and returns a clear error payload when the upstream fails.
   - Accepts no user-controlled upstream URL or station slug.
@@ -38,6 +38,6 @@ None.
 - New `site/` directory for the static Pages output: HTML, CSS, JavaScript, and centralized link configuration.
 - New `worker/` directory for the preview Worker and its configuration.
 - `Taskfile.yml` gains site and Worker build, local dev, test, and deploy commands, including a single local command that serves the page with its preview endpoint.
-- Cloudflare configuration: one Pages project on `wasserspiegel.info`, one Worker route for `/api/preview`, and the corresponding DNS/custom-domain setup.
+- Cloudflare configuration with `cf` (Cloudflare CLI 1.0+): one Pages project on `wasserspiegel.info`, one Worker route for `/api/preview` configured in `worker/cloudflare.config.ts`, and the corresponding DNS/custom-domain setup. No Wrangler configuration files or `npx wrangler` commands.
 - No changes to `src/`, `tests/`, plugin polling URLs, or the public API.
 - Store URLs remain placeholders until the TRMNL recipe, Sailfish OS listing, and Android listing exist.

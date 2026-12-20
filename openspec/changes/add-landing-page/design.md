@@ -33,7 +33,7 @@ Use plain HTML, CSS, and ES modules in `site/`:
 - `site/styles.css` shared by both pages.
 - `site/config.js` holds the centralized store link configuration.
 - `site/main.js` loads the preview, renders store link states, and draws the chart.
-- `bin/site-dev` starts the local Worker and Pages dev server together for `task site:dev`.
+- `bin/site-dev` starts the local Worker with `cf dev` and serves the static site on a local port with a small Node proxy for `/api/preview`, so `task site:dev` needs no Wrangler or extra dependencies.
 
 Why: the page has two content routes, one live request, and one chart. A framework or site generator would add a build step and dependencies without helping. Separate HTML files give each language a real URL, correct `lang`, metadata, and `hreflang` links, and work without JavaScript for navigation and copy.
 
@@ -50,6 +50,8 @@ The browser requests same-origin `GET /api/preview`. A dedicated Worker at `work
 }
 ```
 
+The Worker project uses the Cloudflare CLI (`cf`) and a typed `worker/cloudflare.config.ts` instead of Wrangler configuration. That file declares the Worker name, entrypoint, compatibility date, cache settings, and the `/api/preview` fetch route. A minimal `worker/package.json` sets `"type": "module"` and pins `cf` as a development dependency so the configuration import resolves. There is no `wrangler.jsonc`, `wrangler.toml`, or `npx wrangler` command anywhere in the plan.
+
 Rules for the Worker:
 
 - Only `GET` succeeds; other methods return `405`.
@@ -63,14 +65,15 @@ Why a separate Worker: it keeps the Pages output purely static and puts the only
 
 ### Local development and deployment
 
+- Prerequisite: install `cf` 1.0 or newer. Commands are `cf auth login`, `cf dev`, `cf deploy`, and `cf pages deploy`; no Wrangler commands are used.
 - `task site:build` clean-copies `site/` to `_build/site/` and checks that both language routes and shared assets are present. There is no bundling or transpilation. Only `_build/site/` is replaced, so the existing plugin outputs in `_build/*.html` stay untouched.
-- `task worker:dev` runs the preview Worker locally with Wrangler on port 8787.
-- `task site:dev` runs the full local stack: it builds the static site, starts the Worker, waits until the local preview endpoint responds, then serves the site through `wrangler pages dev` with `/api` proxied to the Worker. Stopping the command stops both processes. A small launcher under `bin/` owns the start, readiness wait, and cleanup so the Taskfile stays readable.
-- `task site:test` and `task worker:test` run the Node tests. `task site:deploy` depends on `site:build` and deploys `_build/site/` to the Pages project. `task worker:deploy` deploys the Worker route.
-- Pages project `wasserspiegel` deploys the built `_build/site/` output. Worker `wasserspiegel-preview` deploys with a route for `wasserspiegel.info/api/preview`, after the Pages custom domain and proxied DNS record exist.
-- A pure Node test covers the Worker handler without Wrangler. Existing `task test`, `task lint`, and `task build` remain unchanged.
+- `task worker:dev` runs the preview Worker locally from `worker/` with `cf dev` on port 8787.
+- `task site:dev` runs the full local stack: it builds the static site, starts the Worker with `cf dev`, waits until the local preview endpoint responds, then serves `_build/site/` with a small Node static server in `bin/site-dev` that proxies `/api/preview` to port 8787. Stopping the command stops both processes. The JSON API endpoint stays same-origin during local development.
+- `task site:test` and `task worker:test` run the Node tests. `task site:deploy` depends on `site:build` and runs `cf pages deploy _build/site` for the `wasserspiegel` Pages project. `task worker:deploy` runs `cf deploy` from `worker/`; `cf deploy --dry-run` validates the Worker without uploading.
+- Pages project `wasserspiegel` deploys the built `_build/site/` output. Worker `wasserspiegel-preview` deploys with a route for `wasserspiegel.info/api/preview` declared in `worker/cloudflare.config.ts`, after the Pages custom domain and proxied DNS record exist.
+- A pure Node test covers the Worker handler without `cf`. Existing `task test`, `task lint`, and `task build` remain unchanged.
 
-Why a single `site:dev` command: local preview needs both same-origin static files and the `/api/preview` Worker route. One command avoids telling contributors to open two terminals and forget one. Why separate deploy commands: Pages and Worker have separate lifecycles and rollbacks. A failed Worker deploy must not take down static pages, and a Pages rollback should not require reverting the API handler.
+Why a single `site:dev` command: local preview needs both same-origin static files and the `/api/preview` Worker route. One command avoids telling contributors to open two terminals and forget one. Why a small static proxy instead of a Pages dev command: `cf` is the project's Cloudflare CLI, and a tiny local server gives the same origin behavior without bringing Wrangler back. Why separate deploy commands: Pages and Worker have separate lifecycles and rollbacks. A failed Worker deploy must not take down static pages, and a Pages rollback should not require reverting the API handler.
 
 ### Centralized store links
 
@@ -117,11 +120,12 @@ Design Read: a public data product landing page for river watchers and ePaper us
 - [Placeholder links look broken] -> Empty or invalid URLs render visible coming-soon text, never an empty anchor.
 - [Page drifts into generic landing-page patterns] -> Follow the declared Design Read, fixed palette, asymmetric composition, and section rules above; run the antislop Delivery Gate before considering the page done.
 - [Cloudflare Pages custom domain and Worker route ordering] -> Add the Pages custom domain and proxied DNS first, then attach the Worker route, verify `/` and `/en/` still come from Pages, and record both IDs in the deployment notes.
+- [`cf` CLI version differences or missing Pages publish command] -> Require `cf` 1.0 or newer, pin it in `worker/package.json`, verify `cf deploy --dry-run` and `cf pages deploy` during apply, and fall back to the Cloudflare dashboard or API for the one-time Pages project setup if the installed `cf` build lags.
 
 ## Migration Plan
 
-1. Implement `site/`, `worker/`, and the Taskfile build/dev commands, then verify locally with tests, `task site:build`, `task site:dev`, and a browser pass.
-2. Create the Cloudflare Pages project for `wasserspiegel` with output directory `_build/site` built by `task site:build`, and attach `wasserspiegel.info` as a custom domain.
-3. Deploy the preview Worker and attach the route `wasserspiegel.info/api/preview`. Verify the live preview and both language routes.
+1. Implement `site/`, `worker/`, `worker/cloudflare.config.ts`, and the Taskfile build/dev commands, then verify locally with Node tests, `task site:build`, `task site:dev`, `cf deploy --dry-run`, and a browser pass.
+2. Create the Cloudflare Pages project for `wasserspiegel` and deploy `_build/site/` with `cf pages deploy`, then attach `wasserspiegel.info` as a custom domain.
+3. Deploy the preview Worker with `cf deploy` so the `/api/preview` route from `worker/cloudflare.config.ts` is attached. Verify the live preview and both language routes.
 4. Fill in the real TRMNL, Sailfish OS, and Android URLs in `site/config.js` once those listings exist, then redeploy Pages.
 5. Rollback: redeploy the previous Pages build and previous Worker version, or remove the Worker route to fall back to Pages. The plugin and API are untouched.

@@ -121,18 +121,23 @@ The project SHALL provide Taskfile commands to build the static landing page int
 #### Scenario: Local webpage run
 
 - **WHEN** `task site:dev` runs
-- **THEN** the page is served locally at a documented URL, both `/` and `/en/` load, and `/api/preview` is handled by the local Worker so the live preview can be tested
+- **THEN** the page is served locally at a documented URL, both `/` and `/en/` load, and `/api/preview` is handled by the local Worker started with `cf dev` so the live preview can be tested
 
-### Requirement: Cloudflare delivery
+### Requirement: Cloudflare CLI and delivery
 
-The static site SHALL deploy to Cloudflare Pages at `wasserspiegel.info`, and the preview API SHALL deploy as a Cloudflare Worker route at `/api/preview`. The static pages and their assets SHALL be served without requiring the existing TRMNL plugin build.
+The static site SHALL deploy to Cloudflare Pages at `wasserspiegel.info` using the Cloudflare CLI (`cf`), and the preview API SHALL deploy as a Cloudflare Worker route at `/api/preview` using `cf` and a `cloudflare.config.ts` configuration. The static pages and their assets SHALL be served without requiring the existing TRMNL plugin build.
 
 #### Scenario: Pages output serves both languages
 
-- **WHEN** the static output directory is deployed to Cloudflare Pages
+- **WHEN** the static output directory is deployed to Cloudflare Pages with `cf pages deploy`
 - **THEN** `/`, `/en/`, styles, and browser scripts are served with no build step
 
 #### Scenario: Worker handles the preview route
 
 - **WHEN** a same-origin request reaches `/api/preview` on the deployed domain
 - **THEN** the Worker handles it and the remaining paths continue to be served by Pages
+
+#### Scenario: Cloudflare CLI is used
+
+- **WHEN** Worker development, build, or deployment commands are run
+- **THEN** they invoke `cf` and read `worker/cloudflare.config.ts`, with no `wrangler.jsonc`, `wrangler.toml`, or `npx wrangler` steps
