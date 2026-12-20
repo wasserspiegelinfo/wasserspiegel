@@ -5,9 +5,47 @@ dark_mode: 'no'
 static_data: ''
 polling_verb: get
 framework_version: 3.4.7
-polling_url: https://api.wasserspiegel.info/api/v1/stations/rhein-mannheim/summary?period=P10D
+polling_url: https://api.wasserspiegel.info/api/v1/stations/{{ station_id }}/summary?period=P10D
 polling_headers: ''
 polling_body: ''
 name: Wasserspiegel
-description: ''
+description: 'Current levels for German rivers'
+recipe_overview: |
+  Wasserspiegel brings public river and waterway level readings to your TRMNL
+  display. It polls the open Wasserspiegel API, which collects current
+  measurements and ten-day observation history from Germany's PEGELONLINE
+  network, and turns them into a calm ePaper dashboard with station name, river,
+  kilometre, current level, one-day and three-day changes, and a ten-day chart.
+  Install it to follow the water near you, whether you are watching a river for
+  paddling, fishing, walking, or flood awareness. Choose any station slug
+  supported by the Wasserspiegel API, and the plugin adapts its screen to TRMNL
+  OG and TRMNL X, dark mode, and the framework's built-in themes. The project is
+  open source, so you can inspect the markup, report issues, or contribute
+  improvements through the GitHub link in the About This Plugin section.
 refresh_interval: 360
+custom_fields:
+  - keyname: station_id
+    field_type: string
+    name: Station
+    description: 'Find station slugs in the <a href="https://api.wasserspiegel.info/api/v1/stations" class="underline">Wasserspiegel API</a>.'
+    help_text: 'Use the station slug, for example rhein-mannheim.'
+    default: rhein-mannheim
+    optional: false
+  - keyname: author_bio
+    field_type: author_bio
+    name: About This Plugin
+    description: |
+      Wasserspiegel brings public river and waterway level readings to your TRMNL
+      display. It polls the open Wasserspiegel API, which collects current
+      measurements and ten-day observation history from Germany's PEGELONLINE
+      network, and turns them into a calm ePaper dashboard with station name,
+      river, kilometre, current level, one-day and three-day changes, and a
+      ten-day chart. Choose any station slug supported by the Wasserspiegel API
+      to follow the water near you, whether you are watching a river for
+      paddling, fishing, walking, or flood awareness. The layout adapts to TRMNL
+      OG and TRMNL X, dark mode, and the framework's built-in themes. Data is
+      provided by the public Wasserspiegel API and PEGELONLINE. This community
+      plugin is open source; use the project repository link for issues,
+      suggestions, and source code. Thanks to everyone maintaining open
+      hydrological data for Germany.
+    github_url: https://github.com/wasserspiegelinfo/wasserspiegel

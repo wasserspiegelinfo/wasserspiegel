@@ -1,0 +1,42 @@
+<div class="layout layout--col gap--space-between">
+  <div class="item">
+    <div class="meta"></div>
+    <div class="content">
+      <span class="value value--small value--tnums">{{ station.name }}</span>
+      <span class="label">{{ station.water }} · {{ station.location.km }} km</span>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="meta"></div>
+    <div class="content">
+      <span class="value value--base value--tnums" data-value-format="true">{{ water_level.latest.value }}</span>
+      <span class="label">cm, current level</span>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="meta"></div>
+    <div class="content">
+      <span class="value value--xsmall value--tnums" data-value-format="true">{{ water_level.trend.p1d.value }}</span>
+      <span class="label">cm, 1day change</span>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="meta"></div>
+    <div class="content">
+      <span class="value value--xsmall value--tnums" data-value-format="true">{{ water_level.trend.p3d.value }}</span>
+      <span class="label">cm, 3day change</span>
+    </div>
+  </div>
+</div>
+
+<div class="title_bar">
+  <img
+    class="image image--adaptive"
+    src="https://trmnl.com/images/plugins/trmnl--render.svg"
+  >
+  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+  <span class="instance">{{ station.water }}</span>
+</div>

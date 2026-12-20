@@ -33,7 +33,10 @@ RSpec.describe 'Wasserspiegel' do
       }
     }
   end
+  let(:custom_fields) { { 'station_id' => 'rhein-mannheim' } }
   let(:mocks) { { summary_url => { json: summary } } }
+
+  it_behaves_like 'a publishable recipe'
 
   def expect_station_screen(screen)
     expect(screen).to have_text('MANNHEIM')
@@ -64,6 +67,15 @@ RSpec.describe 'Wasserspiegel' do
 
   it 'renders station data in dark mode' do
     expect_station_screen(trmnl.render(device: 'v2', dark_mode: true, mocks: mocks))
+  end
+
+  it 'polls the configured station' do
+    station_url = 'https://api.wasserspiegel.info/api/v1/stations/donau-ulm/summary?period=P10D'
+    mocks = { station_url => { json: summary } }
+    screen = trmnl.render(device: 'og_plus', mocks: mocks, custom_fields: { 'station_id' => 'donau-ulm' })
+
+    expect(screen).to have_text('MANNHEIM')
+    expect(screen).to have_a_mock_for_every_request
   end
 
   it 'renders the current level when trends are missing' do

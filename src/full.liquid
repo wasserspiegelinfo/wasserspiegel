@@ -2,7 +2,7 @@
   <div class="grid">
     <div class="row">
       <div class="grid">
-        <div class="item col--span-2">
+        <div class="item col--span-3">
           <div class="meta"></div>
           <div class="content">
             <span
@@ -19,7 +19,7 @@
           <div class="meta"></div>
           <div class="content">
             <span
-              class="value value--small value--tnums"
+              class="value value--small portrait:value--xsmall value--tnums"
               data-value-format="true"
               style="white-space: nowrap"
             >
@@ -29,21 +29,7 @@
           </div>
         </div>
 
-        <div class="item col--span-1">
-          <div class="meta"></div>
-          <div class="content">
-            <span
-              class="value value--small value--tnums"
-              data-value-format="true"
-            >
-              <div
-                class="w--14 h--1.5 mb--2 bg--black rounded--full"
-              ></div>
-              80
-            </span>
-            <span class="label">from sealevel</span>
-          </div>
-        </div>
+
       </div>
     </div>
   </div>
@@ -72,7 +58,7 @@
           <div class="meta"></div>
           <div class="content">
             <span
-              class="value value--small value--tnums"
+              class="value value--small portrait:value--xsmall value--tnums"
               data-value-type="number"
               data-value-format="true"
               style="white-space: nowrap"
@@ -209,5 +195,5 @@
     src="https://trmnl.com/images/plugins/trmnl--render.svg"
   >
   <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
-  <span class="instance">{{ trmnl.device.friendly_id }}</span>
+  <span class="instance">{{ station.water }}</span>
 </div>

@@ -12,7 +12,3 @@ custom_fields: {}
 # override variables
 variables:
   trmnl: {}
-
-# private plugin; not published as a recipe with author contact fields
-ignored_lint_rules:
-  - author_contact_method
