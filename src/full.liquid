@@ -37,8 +37,7 @@
               data-value-format="true"
             >
               <div
-                class="w--14 h--1.5 mb--2 bg--black"
-                style="border-radius: 20px"
+                class="w--14 h--1.5 mb--2 bg--black rounded--full"
               ></div>
               80
             </span>
@@ -49,7 +48,7 @@
     </div>
   </div>
 
-  <div class="border--h-5 w--full"></div>
+  <div class="border--h-45 w--full"></div>
 
   <div class="grid">
     <div class="row">
@@ -92,7 +91,7 @@
               data-value-type="number"
               data-value-format="true"
             >
-              <div class="w--14 h--1.5 mb--2 bg--gray-5"></div>
+              <div class="w--14 h--1.5 mb--2 bg--gray-45"></div>
               {{ water_level.trend.p3d.value }}
             </span>
             <span class="label">cm, 3day change</span>
@@ -102,17 +101,12 @@
     </div>
   </div>
 
-  <script src="https://code.highcharts.com/highcharts.js"></script>
-  <script src="https://code.highcharts.com/highcharts-more.js"></script>
-  <script src="https://code.highcharts.com/modules/pattern-fill.js"></script>
+  <script src="https://trmnl.com/js/highcharts/12.3.0/highcharts.js"></script>
+  <script src="https://trmnl.com/js/highcharts/12.3.0/highcharts-more.js"></script>
+  <script src="https://trmnl.com/js/highcharts/12.3.0/pattern-fill.js"></script>
 
   {% assign chart_id = "chart" | append_random %}
   <div id="{{ chart_id }}" class="w--full"></div>
-  <style>
-    #{{ chart_id }} {
-      overflow: visible !important;
-    }
-  </style>
 
   <script type="text/javascript">
     var data = [
@@ -126,84 +120,93 @@
       },
     ];
 
-    Highcharts.chart('{{ chart_id }}', {
-      chart: {
-        type: 'spline',
-        height: 203,
-        style: { overflow: 'visible' },
-        width: null,
-        animation: false,
-        spacing: [10, 10, 5, 10],
-      },
-      title: {
-        text: null,
-      },
-      plotOptions: {
-        series: {
-          animation: false,
-          enableMouseTracking: false,
-          states: {
-            hover: { enabled: false },
+    function whenReady(cb) {
+      var tries = 0;
+      (function attempt() {
+        if (window.TRMNLCharts && window.Highcharts) return cb();
+        if (++tries > 200) return;
+        setTimeout(attempt, 50);
+      })();
+    }
+
+    whenReady(function () {
+      var el = "{{ chart_id }}";
+      TRMNLCharts.watch(el, function () {
+        var px = function (value) { return TRMNLPaint.px(value, { el: el }); };
+        var chart = Highcharts.chart(el, TRMNLCharts.merge(TRMNLCharts.options({ el: el }), {
+          chart: {
+            type: 'spline',
+            height: px(203),
+            style: { overflow: 'visible' },
+            spacing: px([10, 10, 5, 10]),
           },
-          marker: {
+          title: {
+            text: null,
+          },
+          plotOptions: {
+            series: {
+              animation: false,
+              enableMouseTracking: false,
+              states: {
+                hover: { enabled: false },
+              },
+              marker: {
+                enabled: false,
+              },
+            },
+          },
+          series: [
+            {
+              data: data[0].data,
+              lineWidth: px(4),
+              color: TRMNLCharts.series(0, 1, { el: el }),
+              name: data[0].name,
+              zIndex: 2,
+            },
+          ],
+          accessibility: { enabled: false },
+          tooltip: { enabled: false },
+          legend: { enabled: false },
+          yAxis: {
+            gridLineDashStyle: 'shortdot',
+            tickAmount: 5,
+            title: {
+              text: null,
+            },
+          },
+          xAxis: {
+            type: 'datetime',
+            labels: {
+              padding: px(5),
+              y: px(25),
+            },
+            lineWidth: 0,
+            gridLineDashStyle: 'dot',
+            tickWidth: 1,
+            tickLength: 0,
+            tickPixelInterval: px(120),
+            offset: 0,
+            margin: 0,
+            title: {
+              text: null,
+            },
+          },
+          credits: {
             enabled: false,
           },
-        },
-      },
-      series: [
-        {
-          data: data[0].data,
-          lineWidth: 4,
-          color: '#000000',
-          name: data[0].name,
-          zIndex: 2,
-        },
-      ],
-      tooltip: { enabled: false },
-      legend: { enabled: false },
-      yAxis: {
-        labels: {
-          style: { fontSize: '16px', color: '#000000' },
-        },
-        gridLineDashStyle: 'shortdot',
-        gridLineWidth: 1,
-        gridLineColor: '#000000',
-        tickAmount: 5,
-        title: {
-          text: null,
-        },
-      },
-      xAxis: {
-        type: 'datetime',
-        labels: {
-          style: { fontSize: '16px', color: '#000000' },
-          padding: 5,
-          y: 25,
-        },
-        lineWidth: 0,
-        gridLineDashStyle: 'dot',
-        tickWidth: 1,
-        tickLength: 0,
-        gridLineWidth: 1,
-        gridLineColor: '#000000',
-        tickPixelInterval: 120,
-        offset: 0,
-        margin: 0,
-        title: {
-          text: null,
-        },
-      },
-      credits: {
-        enabled: false,
-      },
+        }));
+        var container = document.getElementById(el);
+        if (container) container.style.setProperty('overflow', 'visible', 'important');
+        return chart;
+      });
     });
   </script>
 </div>
 
 <div class="title_bar">
   <img
-    class="image"
-    src="https://usetrmnl.com/images/plugins/trmnl--render.svg"
+    class="image image--adaptive"
+    src="https://trmnl.com/images/plugins/trmnl--render.svg"
   >
   <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
   <span class="instance">{{ trmnl.device.friendly_id }}</span>
