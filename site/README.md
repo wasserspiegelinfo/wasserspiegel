@@ -1,8 +1,8 @@
-# Landing page
+# Landing page and map
 
-Static bilingual landing page for `wasserspiegel.info`. German is served at `/` and English at `/en/`. The page has no framework and no build step: `site/` is the complete static output.
+Static bilingual site for `wasserspiegel.info`. German pages are served at `/` and `/karte/`, English pages at `/en/` and `/en/map/`. The site has no framework and no build step: `site/` is the complete static output.
 
-The live TRMNL preview calls same-origin `/api/preview`, which is served by the Worker in `../worker/`.
+The live TRMNL preview calls same-origin `/api/preview`, which is served by the Worker in `../worker/`. The map page fetches the public map overview directly from `https://api.wasserspiegel.info/api/v1/map/overview?period=P90D` and renders Germany's outline, rivers, cities, and live station markers as inline SVG.
 
 ## Prerequisites
 
@@ -24,7 +24,9 @@ Run the full local stack with the preview Worker:
 task site:dev
 ```
 
-This starts the Worker with `cf dev` on port 8787, waits for `/api/preview`, and serves the built site with a small Node static server on port 8788 that proxies `/api/preview` to the Worker. Open `http://127.0.0.1:8788/` for German or `http://127.0.0.1:8788/en/` for English. Stopping the command stops both processes.
+This starts the Worker with `cf dev` on port 8787, waits for `/api/preview`, and serves the built site with a small Node static server on port 8788 that proxies `/api/preview` to the Worker. Open `http://127.0.0.1:8788/` for German, `http://127.0.0.1:8788/en/` for English, `http://127.0.0.1:8788/karte/` for the German map, or `http://127.0.0.1:8788/en/map/` for the English map. Stopping the command stops both processes.
+
+The local map pages call the production API directly. `http://127.0.0.1:8788` and `http://localhost:8788` are in the API's default CORS allowlist, so live map data works locally without a proxy. The local static server does not proxy the map API.
 
 Run either side separately if needed:
 
@@ -35,6 +37,19 @@ task site:test    # Node tests for the static pages and link states
 ```
 
 The `site:build` output is for local development and preview. Cloudflare Pages serves the committed `site/` directory directly.
+
+## Map pages
+
+`/karte/` and `/en/map/` show the bundled Germany geometry (`site/map-data.json`) with live stations from the public API:
+
+- Map interaction: pointer-drag pan, mouse-wheel and button zoom (`1..14`), reset, marker selection, legend, and a dismissible station card with level, 1-day change, and trend/level/range status. Touch uses `touch-action: pan-y` so vertical page scrolling is not trapped.
+- Data and errors: loading, error-with-retry for geometry or overview failures, and an empty state when no station has coordinates.
+- Accessible alternative: a collapsed station list sorted by river then name that selects the same station card by keyboard.
+- Localization: all map interface strings live in `site/map.js` for German and English, selected from the page language.
+
+Geometry source and attribution: `site/map-data.json` is extracted from the Sailfish app's `../sailfish-app/qml/data/germany-map.json` with the station snapshot removed. Retained geometry is Natural Earth (outline and populated places) and OpenStreetMap river data (© OpenStreetMap contributors, ODbL); the attribution is stored in the file and shown in localized form on the map page. Refresh it manually by re-extracting `bbox`, `outline`, `rivers`, `cities`, and `generated_at` from that source if the basemap changes.
+
+The map page depends on API CORS for the public stations and map GET routes (see `wasserspiegelinfo/wasserspiegel-api` issue #39, implemented and deployed). `https://wasserspiegel.info`, `http://127.0.0.1:8788`, and `http://localhost:8788` are allowed by default. Cloudflare Pages preview deployments such as `*.wasserspiegel.pages.dev` are not in the default allowlist; add a preview origin through the API's `CORS_ALLOWED_ORIGINS` if live map data is needed on a preview deployment.
 
 ## Tests
 
