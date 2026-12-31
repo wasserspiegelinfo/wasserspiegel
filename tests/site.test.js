@@ -4,7 +4,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { STORE_LINKS } from "../site/config.js";
-import { getStoreLinkState } from "../site/main.js";
+import {
+  getStoreLinkState,
+  STATIONS_API_URL,
+  buildStationSearchUrl,
+  shouldSearchStations,
+  reduceStationSearchResults,
+  initPreview,
+} from "../site/main.js";
 import {
   OVERVIEW_URL,
   MIN_ZOOM,
@@ -743,4 +750,520 @@ test("init shows error state on failure and retry button reloads resources", asy
   const listBody = elements.get("[data-station-list-body]");
   assert.equal(listBody.children[0].tagName, "div");
   assert.ok(listBody.children[1].children.length === 1);
+});
+
+for (const [name, page] of Object.entries(pages)) {
+  test(`${name} page has a localized preview station search combobox`, () => {
+    const html = read(page.path);
+
+    assert.match(html, /data-station-search-wrap/);
+    assert.match(html, /<label class="visually-hidden" for="station-search">[^<]+<\/label>/);
+    assert.match(html, /id="station-search"[^>]*role="combobox"/);
+    assert.match(html, /aria-expanded="false"/);
+    assert.match(html, /aria-controls="station-search-list"/);
+    assert.match(html, /aria-autocomplete="list"/);
+    assert.match(html, /id="station-search-list"[^>]*role="listbox"/);
+    assert.match(html, /role="status" aria-live="polite"/);
+    assert.match(html, /data-station-search-status/);
+    assert.doesNotMatch(html, /Rhein bei Mannheim|Rhine near Mannheim/);
+  });
+}
+
+test("station search helpers build URLs, gate short queries, and reduce results", () => {
+  assert.equal(shouldSearchStations(""), false);
+  assert.equal(shouldSearchStations("   "), false);
+  assert.equal(shouldSearchStations("a"), false);
+  assert.equal(shouldSearchStations(" ab "), true);
+  assert.equal(shouldSearchStations("köln"), true);
+
+  const url = new URL(buildStationSearchUrl("  köln "));
+  assert.equal(`${url.origin}${url.pathname}`, STATIONS_API_URL);
+  assert.equal(url.searchParams.get("collectable"), "true");
+  assert.equal(url.searchParams.get("q"), "köln");
+  assert.equal(url.searchParams.get("limit"), "20");
+
+  assert.deepEqual(
+    reduceStationSearchResults({
+      stations: [
+        { id: "rhein-koln", name: "KÖLN", water: "RHEIN", location: { km: 688 } },
+        { id: "ostsee-prerow", name: "PREROW", water: "OSTSEE", location: { km: null } },
+        { id: "", name: "NOPE", water: "RHEIN" },
+        { id: "no-water", name: "NOPE" },
+        null,
+        { id: "ok", name: " OK ", water: " W " },
+      ],
+    }),
+    [
+      { id: "rhein-koln", name: "KÖLN", water: "RHEIN", km: 688 },
+      { id: "ostsee-prerow", name: "PREROW", water: "OSTSEE", km: null },
+      { id: "ok", name: "OK", water: "W", km: null },
+    ],
+  );
+  for (const invalid of [null, undefined, {}, { stations: "nope" }]) {
+    assert.equal(reduceStationSearchResults(invalid), null);
+  }
+});
+
+test("preview search styles cover focus, active option, wrapping, and 320px layout", () => {
+  const css = read("site/styles.css");
+
+  assert.match(css, /\.preview-search-input\b/);
+  assert.match(css, /\.preview-search-results\b/);
+  assert.match(css, /\.preview-search-option\.is-active/);
+  assert.match(css, /overflow-wrap:\s*anywhere/);
+  assert.match(css, /min-height:\s*44px/);
+  assert.match(
+    css,
+    /@media \(max-width: 480px\)[\s\S]*\.preview-search\s*\{[\s\S]*flex-basis:\s*100%/,
+  );
+});
+
+test("landing page README documents station search, nullable km, wildcard route, and preview caveat", () => {
+  const readme = read("site/README.md");
+
+  assert.match(readme, /station=<slug>/);
+  assert.match(readme, /km/i);
+  assert.match(readme, /\/api\/preview\*/);
+  assert.match(readme, /Pages preview/i);
+});
+
+function previewNode(doc, tag) {
+  const listeners = new Map();
+  const node = {
+    tagName: tag,
+    ownerDocument: doc,
+    children: [],
+    attributes: {},
+    dataset: {},
+    style: {},
+    className: "",
+    textContent: "",
+    value: "",
+    id: "",
+    hidden: false,
+    disabled: false,
+    type: "",
+    classList: {
+      tokens: new Set(),
+      toggle(name, force) {
+        const on = force === undefined ? !this.tokens.has(name) : Boolean(force);
+        if (on) this.tokens.add(name);
+        else this.tokens.delete(name);
+        return on;
+      },
+      add(name) {
+        this.tokens.add(name);
+      },
+      remove(name) {
+        this.tokens.delete(name);
+      },
+      contains(name) {
+        return this.tokens.has(name);
+      },
+    },
+    setAttribute(name, value) {
+      this.attributes[name] = String(value);
+      if (name === "id") this.id = String(value);
+    },
+    getAttribute(name) {
+      return this.attributes[name] ?? null;
+    },
+    removeAttribute(name) {
+      delete this.attributes[name];
+    },
+    append(...nodes) {
+      this.children.push(...nodes);
+    },
+    replaceChildren(...nodes) {
+      this.children = [...nodes];
+    },
+    addEventListener(type, handler) {
+      if (!listeners.has(type)) listeners.set(type, []);
+      listeners.get(type).push(handler);
+    },
+    removeEventListener() {},
+    dispatch(type, event = {}) {
+      for (const handler of listeners.get(type) || []) {
+        handler({ type, target: this, preventDefault() {}, ...event });
+      }
+    },
+    contains(other) {
+      if (other === this) return true;
+      return this.children.some(
+        (child) => child && typeof child === "object" && (child === other || child.contains?.(other)),
+      );
+    },
+    querySelector() {
+      return null;
+    },
+    querySelectorAll() {
+      return [];
+    },
+    _listeners: listeners,
+  };
+  Object.defineProperty(node, "firstElementChild", {
+    get() {
+      return this.children[0] || null;
+    },
+  });
+  return node;
+}
+
+function fakePreviewDocument(lang = "de") {
+  const selectors = [
+    "[data-preview-region]",
+    "[data-station-search]",
+    "[data-station-search-results]",
+    "[data-station-search-status]",
+    "[data-station-search-wrap]",
+  ];
+  const elements = new Map();
+  const docListeners = new Map();
+  const doc = {
+    documentElement: { lang },
+    createElement(tag) {
+      return previewNode(doc, tag);
+    },
+    createElementNS(_ns, tag) {
+      return previewNode(doc, tag);
+    },
+    querySelector(selector) {
+      return elements.get(selector) || null;
+    },
+    querySelectorAll() {
+      return [];
+    },
+    addEventListener(type, handler) {
+      if (!docListeners.has(type)) docListeners.set(type, []);
+      docListeners.get(type).push(handler);
+    },
+    dispatch(type, event = {}) {
+      for (const handler of docListeners.get(type) || []) {
+        handler({ type, target: null, preventDefault() {}, ...event });
+      }
+    },
+  };
+  for (const selector of selectors) {
+    elements.set(selector, previewNode(doc, selector === "[data-station-search]" ? "input" : "div"));
+  }
+  return {
+    doc,
+    elements,
+    region: elements.get("[data-preview-region]"),
+    input: elements.get("[data-station-search]"),
+    list: elements.get("[data-station-search-results]"),
+    status: elements.get("[data-station-search-status]"),
+    wrap: elements.get("[data-station-search-wrap]"),
+  };
+}
+
+function previewPayload({
+  name = "MANNHEIM",
+  water = "RHEIN",
+  km = 424.7,
+  latest = { value: 211, unit: "cm", timestamp: "2026-12-20T16:00:00Z" },
+} = {}) {
+  return {
+    station: { name, water, km },
+    latest,
+    trend: { p1d: -10.8, p3d: -28.9 },
+    observations: latest
+      ? [
+        { timestamp: "2026-12-19T16:00:00Z", value: 220 },
+        { timestamp: "2026-12-20T16:00:00Z", value: 211 },
+      ]
+      : [],
+  };
+}
+
+function searchPayload(stations) {
+  return { stations, pagination: { limit: 20, offset: 0, total: stations.length } };
+}
+
+function deferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+async function flushAsync() {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+test("initPreview loads the default station preview without a station parameter", async () => {
+  const { doc, region } = fakePreviewDocument("de");
+  const requests = [];
+  const fetchImpl = async (url) => {
+    requests.push(String(url));
+    return jsonResponse(previewPayload());
+  };
+
+  initPreview(doc, fetchImpl, { debounceMs: 0 });
+  await flushAsync();
+
+  assert.deepEqual(requests, ["/api/preview"]);
+  assert.equal(region.dataset.state, "loaded");
+  assert.equal(findNodeByClass(region, "preview-name").textContent, "MANNHEIM");
+  assert.match(findNodeByClass(region, "preview-meta").textContent, /424,7 km ab Quelle/);
+});
+
+test("station search lists results, omits missing km, and selects with keyboard", async () => {
+  const { doc, region, input, list, status } = fakePreviewDocument("de");
+  const requests = [];
+  const fetchImpl = async (url) => {
+    const target = String(url);
+    requests.push(target);
+    if (target === "/api/preview") return jsonResponse(previewPayload());
+    if (target.startsWith(STATIONS_API_URL)) {
+      return jsonResponse(
+        searchPayload([
+          { id: "rhein-koln", name: "KÖLN", water: "RHEIN", location: { km: 688 } },
+          { id: "ostsee-prerow", name: "PREROW", water: "OSTSEE", location: { km: null } },
+        ]),
+      );
+    }
+    if (target === "/api/preview?station=rhein-koln") {
+      return jsonResponse(previewPayload({ name: "KÖLN", water: "RHEIN", km: 688 }));
+    }
+    if (target === "/api/preview?station=ostsee-prerow") {
+      return jsonResponse(previewPayload({ name: "PREROW", water: "OSTSEE", km: null }));
+    }
+    return jsonResponse({ error: "unexpected" }, 500);
+  };
+
+  const controller = initPreview(doc, fetchImpl, { debounceMs: 0 });
+  await flushAsync();
+
+  input.value = "köln";
+  input.dispatch("input");
+  await flushAsync();
+
+  const searchRequest = new URL(requests.at(-1));
+  assert.equal(`${searchRequest.origin}${searchRequest.pathname}`, STATIONS_API_URL);
+  assert.equal(searchRequest.searchParams.get("q"), "köln");
+  assert.equal(searchRequest.searchParams.get("collectable"), "true");
+  assert.equal(searchRequest.searchParams.get("limit"), "20");
+  assert.equal(list.hidden, false);
+  assert.equal(list.children.length, 2);
+  assert.equal(list.children[0].children[0].textContent, "KÖLN");
+  assert.match(list.children[0].children[1].textContent, /RHEIN · 688/);
+  assert.equal(list.children[1].children[0].textContent, "PREROW");
+  assert.equal(list.children[1].children[1].textContent, "OSTSEE");
+  assert.doesNotMatch(list.children[1].children[1].textContent, /km/);
+
+  input.dispatch("keydown", { key: "ArrowDown" });
+  assert.equal(input.attributes["aria-activedescendant"], "station-search-option-0");
+  assert.equal(list.children[0].attributes["aria-selected"], "true");
+  input.dispatch("keydown", { key: "ArrowDown" });
+  assert.equal(input.attributes["aria-activedescendant"], "station-search-option-1");
+  input.dispatch("keydown", { key: "ArrowUp" });
+  assert.equal(input.attributes["aria-activedescendant"], "station-search-option-0");
+  input.dispatch("keydown", { key: "Enter" });
+  await flushAsync();
+
+  assert.match(input.value, /KÖLN/);
+  assert.equal(list.hidden, true);
+  assert.equal(status.textContent, "");
+  assert.equal(region.dataset.state, "loaded");
+  assert.equal(findNodeByClass(region, "preview-name").textContent, "KÖLN");
+  assert.ok(requests.includes("/api/preview?station=rhein-koln"));
+
+  await controller.selectStation({ id: "ostsee-prerow", name: "PREROW", water: "OSTSEE", km: null });
+  await flushAsync();
+  assert.equal(findNodeByClass(region, "preview-name").textContent, "PREROW");
+  assert.equal(findNodeByClass(region, "preview-meta"), null);
+});
+
+test("station search handles short queries, no matches, errors, and English copy", async () => {
+  const { doc, region, input, list, status } = fakePreviewDocument("en");
+  const requests = [];
+  let searchMode = "empty";
+  const fetchImpl = async (url) => {
+    const target = String(url);
+    requests.push(target);
+    if (target === "/api/preview") return jsonResponse(previewPayload());
+    if (searchMode === "error") return jsonResponse({ error: "down" }, 500);
+    if (searchMode === "invalid") return jsonResponse({ stations: null });
+    return jsonResponse(searchPayload([]));
+  };
+
+  initPreview(doc, fetchImpl, { debounceMs: 0 });
+  await flushAsync();
+  const initialPreviewFetches = requests.length;
+
+  input.value = "a";
+  input.dispatch("input");
+  await flushAsync();
+  assert.equal(requests.length, initialPreviewFetches);
+  assert.equal(list.hidden, true);
+  assert.equal(input.attributes["aria-expanded"], "false");
+
+  input.value = "zzz";
+  input.dispatch("input");
+  await flushAsync();
+  assert.equal(status.textContent, "No matching stations found.");
+  assert.equal(list.hidden, true);
+  assert.equal(region.dataset.state, "loaded");
+
+  searchMode = "error";
+  input.value = "berlin";
+  input.dispatch("input");
+  await flushAsync();
+  assert.equal(status.textContent, "Station search failed. Please try again.");
+  assert.equal(region.dataset.state, "loaded");
+
+  searchMode = "invalid";
+  input.value = "hamburg";
+  input.dispatch("input");
+  await flushAsync();
+  assert.equal(status.textContent, "Station search failed. Please try again.");
+  assert.equal(region.dataset.state, "loaded");
+});
+
+test("stale searches, Escape, focusout, and outside pointerdown do not reopen results", async () => {
+  const { doc, input, list, status, wrap } = fakePreviewDocument("de");
+  const pendingSearches = new Map();
+  const fetchImpl = async (url) => {
+    const target = String(url);
+    if (target === "/api/preview") return jsonResponse(previewPayload());
+    const query = new URL(target).searchParams.get("q");
+    const entry = deferred();
+    pendingSearches.set(query, entry);
+    return entry.promise;
+  };
+
+  initPreview(doc, fetchImpl, { debounceMs: 0 });
+  await flushAsync();
+
+  input.value = "köln";
+  input.dispatch("input");
+  input.value = "berlin";
+  input.dispatch("input");
+  pendingSearches.get("köln").resolve(
+    jsonResponse(searchPayload([{ id: "rhein-koln", name: "KÖLN", water: "RHEIN", location: { km: 688 } }])),
+  );
+  await flushAsync();
+  assert.equal(list.hidden, true);
+  assert.doesNotMatch(list.children[0]?.textContent ?? "", /KÖLN/);
+
+  pendingSearches.get("berlin").resolve(
+    jsonResponse(searchPayload([{ id: "spree-berlin", name: "BERLIN", water: "SPREE", location: { km: 10 } }])),
+  );
+  await flushAsync();
+  assert.equal(list.hidden, false);
+  assert.equal(list.children[0].children[0].textContent, "BERLIN");
+
+  input.value = "hamburg";
+  input.dispatch("input");
+  input.dispatch("keydown", { key: "Escape" });
+  assert.equal(list.hidden, true);
+  assert.equal(status.textContent, "");
+  pendingSearches.get("hamburg").resolve(
+    jsonResponse(searchPayload([{ id: "elbe-hamburg", name: "HAMBURG", water: "ELBE", location: { km: 100 } }])),
+  );
+  await flushAsync();
+  assert.equal(list.hidden, true);
+  assert.equal(input.attributes["aria-expanded"], "false");
+
+  input.value = "munich";
+  input.dispatch("input");
+  wrap.dispatch("focusout", { relatedTarget: null });
+  pendingSearches.get("munich").resolve(
+    jsonResponse(searchPayload([{ id: "isar-munich", name: "MÜNCHEN", water: "ISAR", location: { km: 5 } }])),
+  );
+  await flushAsync();
+  assert.equal(list.hidden, true);
+
+  input.value = "dresden";
+  input.dispatch("input");
+  doc.dispatch("pointerdown", { target: previewNode(doc, "div") });
+  pendingSearches.get("dresden").resolve(
+    jsonResponse(searchPayload([{ id: "elbe-dresden", name: "DRESDEN", water: "ELBE", location: { km: 10 } }])),
+  );
+  await flushAsync();
+  assert.equal(list.hidden, true);
+});
+
+test("preview retry keeps the selected station and empty responses render empty state", async () => {
+  const { doc, region, input } = fakePreviewDocument("de");
+  const requests = [];
+  let kolnAttempts = 0;
+  const fetchImpl = async (url) => {
+    const target = String(url);
+    requests.push(target);
+    if (target === "/api/preview") return jsonResponse(previewPayload());
+    if (target.startsWith(STATIONS_API_URL)) {
+      return jsonResponse(
+        searchPayload([
+          { id: "rhein-koln", name: "KÖLN", water: "RHEIN", location: { km: 688 } },
+          { id: "empty-station", name: "LEER", water: "RHEIN", location: { km: 1 } },
+        ]),
+      );
+    }
+    if (target === "/api/preview?station=rhein-koln") {
+      kolnAttempts += 1;
+      return kolnAttempts === 1
+        ? jsonResponse({ error: "down" }, 502)
+        : jsonResponse(previewPayload({ name: "KÖLN", water: "RHEIN", km: 688 }));
+    }
+    if (target === "/api/preview?station=empty-station") {
+      return jsonResponse(previewPayload({ name: "LEER", water: "RHEIN", km: 1, latest: null }));
+    }
+    return jsonResponse({ error: "unexpected" }, 500);
+  };
+
+  const controller = initPreview(doc, fetchImpl, { debounceMs: 0 });
+  await flushAsync();
+
+  input.value = "köln";
+  input.dispatch("input");
+  await flushAsync();
+  await controller.selectStation({ id: "rhein-koln", name: "KÖLN", water: "RHEIN", km: 688 });
+  await flushAsync();
+  assert.equal(region.dataset.state, "error");
+  const retryButton = findNodeByClass(region, "retry-button");
+  assert.ok(retryButton);
+  retryButton.dispatch("click");
+  await flushAsync();
+  assert.equal(region.dataset.state, "loaded");
+  assert.equal(
+    requests.filter((target) => target === "/api/preview?station=rhein-koln").length,
+    2,
+  );
+
+  await controller.selectStation({ id: "empty-station", name: "LEER", water: "RHEIN", km: 1 });
+  await flushAsync();
+  assert.equal(region.dataset.state, "empty");
+  assert.equal(findNodeByClass(region, "preview-name").textContent, "LEER");
+});
+
+test("stale preview responses do not overwrite a newer station selection", async () => {
+  const { doc, region } = fakePreviewDocument("de");
+  const pendingPreviews = new Map();
+  const fetchImpl = async (url) => {
+    const target = String(url);
+    if (target === "/api/preview") return jsonResponse(previewPayload());
+    const station = new URL(target, "https://wasserspiegel.info").searchParams.get("station");
+    const entry = deferred();
+    pendingPreviews.set(station, entry);
+    return entry.promise;
+  };
+
+  const controller = initPreview(doc, fetchImpl, { debounceMs: 0 });
+  await flushAsync();
+
+  const first = controller.selectStation({ id: "rhein-koln", name: "KÖLN", water: "RHEIN", km: 688 });
+  const second = controller.selectStation({ id: "spree-berlin", name: "BERLIN", water: "SPREE", km: 10 });
+  pendingPreviews.get("spree-berlin").resolve(jsonResponse(previewPayload({ name: "BERLIN", water: "SPREE", km: 10 })));
+  await second;
+  await flushAsync();
+  pendingPreviews.get("rhein-koln").resolve(jsonResponse(previewPayload({ name: "KÖLN", water: "RHEIN", km: 688 })));
+  await first;
+  await flushAsync();
+
+  assert.equal(findNodeByClass(region, "preview-name").textContent, "BERLIN");
 });

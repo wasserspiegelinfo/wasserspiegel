@@ -8,7 +8,7 @@ export default defineConfig({
     cache: { enabled: true },
     triggers: [
       triggers.fetch({
-        pattern: "wasserspiegel.info/api/preview",
+        pattern: "wasserspiegel.info/api/preview*",
         zone: "wasserspiegel.info",
       }),
     ],

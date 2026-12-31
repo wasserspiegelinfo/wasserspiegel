@@ -4,6 +4,14 @@ Static bilingual site for `wasserspiegel.info`. German pages are served at `/` a
 
 The live TRMNL preview calls same-origin `/api/preview`, which is served by the Worker in `../worker/`. The map page fetches the public map overview directly from `https://api.wasserspiegel.info/api/v1/map/overview?period=P90D` and renders Germany's outline, rivers, cities, and live station markers as inline SVG.
 
+## Live TRMNL preview and station search
+
+The preview defaults to `rhein-mannheim` and includes a localized station search combobox on `/` and `/en/`. Typing at least two characters searches active collectable stations directly through `https://api.wasserspiegel.info/api/v1/stations?collectable=true&q=<query>&limit=20` and lists station name, river, and kilometre when available. Some collectable stations have no river kilometre (`km` is nullable), so the kilometre label is omitted when absent. Search errors and no-results states stay local to the control and do not clear the current preview.
+
+Selecting a result requests `/api/preview?station=<encoded slug>`. The Worker validates a single decoded lowercase station slug (at most 64 characters), rejects invalid/duplicate/overlong values, fetches the fixed API summary path for that slug, caches per station, and maps unknown stations to 404; upstream failures and body timeouts return 502. The reduced preview response keeps `km` nullable (`number` or `null`).
+
+The Worker is bound to `wasserspiegel.info/api/preview*` with an exact `/api/preview` pathname guard because Cloudflare routes without a trailing wildcard do not match query strings. Pages preview deployments (`*.wasserspiegel.pages.dev`) do not have the Worker route, so they can exercise direct station search only when the API CORS allowlist includes that preview origin, while preview selection returns Pages HTML there. Use `task site:dev` or the deployed custom domain (`https://wasserspiegel.info`) to verify station selection end to end.
+
 ## Prerequisites
 
 - Node.js 22.19 or newer.
@@ -106,7 +114,7 @@ task site:deploy
 
 ## Cloudflare Worker setup
 
-The preview Worker is configured in `worker/cloudflare.config.ts` with the route `wasserspiegel.info/api/preview`.
+The preview Worker is configured in `worker/cloudflare.config.ts` with the route `wasserspiegel.info/api/preview*`. The trailing wildcard is required so requests with `?station=<slug>` reach the Worker; the Worker guards the exact `/api/preview` pathname and returns 404 JSON for other matched paths. After deploying, verify `https://wasserspiegel.info/api/preview` and `https://wasserspiegel.info/api/preview?station=rhein-mannheim` both return JSON rather than Pages HTML.
 
 Validate the Worker build without uploading:
 
@@ -121,7 +129,7 @@ Deploy it:
 task worker:deploy
 ```
 
-The Worker route needs the `wasserspiegel.info` zone and proxied DNS for the domain. Pages owns the page routes; the Worker handles only `/api/preview`.
+The Worker route needs the `wasserspiegel.info` zone and proxied DNS for the domain. Pages owns the page routes; the Worker handles only the exact `/api/preview` pathname under the `/api/preview*` route binding.
 
 ## Store links
 
@@ -140,5 +148,5 @@ Fill a slot with its live HTTP(S) URL when the listing exists. Empty, placeholde
 ## Rollback
 
 - Pages: roll back to the previous successful deployment with `cf pages deployments list --project-name wasserspiegel` and `cf pages deployments rollback <deployment-id> --project-name wasserspiegel`, or revert the commit on `main`.
-- Worker: redeploy the previous Worker version or remove the `wasserspiegel.info/api/preview` route to fall back to Pages.
+- Worker: redeploy the previous Worker version or remove the `wasserspiegel.info/api/preview*` route to fall back to Pages. Roll back Pages first, then the Worker if needed.
 - The TRMNL plugin and API are not changed by these deployments.

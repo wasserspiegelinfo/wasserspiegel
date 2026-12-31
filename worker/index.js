@@ -1,10 +1,14 @@
-export const UPSTREAM_URL =
-  "https://api.wasserspiegel.info/api/v1/stations/rhein-mannheim/summary?period=P10D";
+export const DEFAULT_STATION_ID = "rhein-mannheim";
+export const SUMMARY_BASE_URL =
+  "https://api.wasserspiegel.info/api/v1/stations";
+export const UPSTREAM_URL = `${SUMMARY_BASE_URL}/${DEFAULT_STATION_ID}/summary?period=P10D`;
 
 export const UPSTREAM_TIMEOUT_MS = 5000;
 export const CACHE_TTL_SECONDS = 300;
 export const CACHE_KEY_URL = "https://wasserspiegel.info/api/preview";
+export const MAX_STATION_ID_LENGTH = 64;
 
+const STATION_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 const NO_STORE_HEADERS = { ...JSON_HEADERS, "cache-control": "no-store" };
 
@@ -37,6 +41,21 @@ function validTimestamp(value) {
     : null;
 }
 
+function parseStationId(url) {
+  const values = url.searchParams.getAll("station");
+  if (values.length === 0) return { stationId: DEFAULT_STATION_ID };
+  if (values.length > 1) return { error: "duplicate station parameter" };
+  const stationId = values[0];
+  if (
+    stationId.length === 0 ||
+    stationId.length > MAX_STATION_ID_LENGTH ||
+    !STATION_SLUG.test(stationId)
+  ) {
+    return { error: "invalid station parameter" };
+  }
+  return { stationId };
+}
+
 export function reduceSummary(payload) {
   if (!payload || typeof payload !== "object") return null;
 
@@ -46,7 +65,7 @@ export function reduceSummary(payload) {
   const name = nonEmptyString(station.name);
   const water = nonEmptyString(station.water);
   const km = finiteNumber(station.location?.km);
-  if (!name || !water || km === null) return null;
+  if (!name || !water) return null;
 
   const waterLevel =
     payload.water_level && typeof payload.water_level === "object"
@@ -87,12 +106,29 @@ export function reduceSummary(payload) {
 }
 
 export async function handlePreview(request, deps = {}) {
+  let requestUrl;
+  try {
+    requestUrl = new URL(request.url);
+  } catch {
+    return errorResponse(400, "invalid_request");
+  }
+  if (requestUrl.pathname !== "/api/preview") {
+    return errorResponse(404, "not_found");
+  }
   if (request.method !== "GET") {
     return errorResponse(405, "method_not_allowed", { allow: "GET" });
   }
 
+  const parsed = parseStationId(requestUrl);
+  if (parsed.error) {
+    return errorResponse(400, "invalid_station");
+  }
+  const stationId = parsed.stationId;
+  const upstreamUrl = `${SUMMARY_BASE_URL}/${stationId}/summary?period=P10D`;
+
   const cache = deps.cache ?? globalThis.caches?.default ?? null;
-  const cacheKey = new Request(CACHE_KEY_URL, { method: "GET" });
+  const cacheKeyUrl = `${CACHE_KEY_URL}?station=${stationId}`;
+  const cacheKey = new Request(cacheKeyUrl, { method: "GET" });
 
   if (cache) {
     try {
@@ -108,28 +144,24 @@ export async function handlePreview(request, deps = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-  let upstream;
+  let payload;
   try {
-    upstream = await fetchImpl(UPSTREAM_URL, {
+    const upstream = await fetchImpl(upstreamUrl, {
       method: "GET",
       headers: { accept: "application/json" },
       signal: controller.signal,
     });
+    if (upstream.status === 404) {
+      return errorResponse(404, "station_not_found");
+    }
+    if (!upstream.ok) {
+      return errorResponse(502, "upstream_unavailable");
+    }
+    payload = await upstream.json();
   } catch {
     return errorResponse(502, "upstream_unavailable");
   } finally {
     clearTimeout(timer);
-  }
-
-  if (!upstream.ok) {
-    return errorResponse(502, "upstream_unavailable");
-  }
-
-  let payload;
-  try {
-    payload = await upstream.json();
-  } catch {
-    return errorResponse(502, "upstream_unavailable");
   }
 
   const data = reduceSummary(payload);
