@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wasserspiegel: River level map of German rivers</title>
+  <meta name="description" content="Interactive map of current levels on German rivers. Stations marked by trend, with current level, one-day change and status.">
+  <link rel="canonical" href="https://wasserspiegel.info/en/map/">
+  <link rel="alternate" hreflang="de" href="https://wasserspiegel.info/karte/">
+  <link rel="alternate" hreflang="en" href="https://wasserspiegel.info/en/map/">
+  <link rel="alternate" hreflang="x-default" href="https://wasserspiegel.info/karte/">
+  <meta name="theme-color" content="#f3efe3">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell masthead">
+      <a class="brand" href="/en/" aria-label="Wasserspiegel home">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path d="M2 8c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M2 14c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M2 20c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span>Wasserspiegel</span>
+      </a>
+      <div class="masthead-nav">
+        <nav class="page-nav" aria-label="Main navigation">
+          <a href="/en/">Home</a>
+        </nav>
+        <nav class="lang-switch" aria-label="Language">
+          <a href="/karte/" hreflang="de" lang="de">Deutsch</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-shell">
+      <section class="map-hero" aria-labelledby="map-title">
+        <div class="map-intro">
+          <h1 id="map-title">River level map of German rivers</h1>
+          <p class="map-lede">Current levels from the PEGELONLINE network on a map. Markers show the trend; select a station to open its readings.</p>
+        </div>
+
+        <section class="map-panel" aria-labelledby="map-panel-title">
+          <div class="map-topline">
+            <h2 id="map-panel-title">Germany</h2>
+            <div class="map-controls" role="group" aria-label="Map controls">
+              <button class="map-control" type="button" data-map-zoom-in aria-label="Zoom in" disabled>+</button>
+              <button class="map-control" type="button" data-map-zoom-out aria-label="Zoom out" disabled>−</button>
+              <button class="map-control" type="button" data-map-reset aria-label="Reset view" disabled>Reset</button>
+            </div>
+          </div>
+
+          <div class="map-stage" data-map-region>
+            <p class="map-status" data-map-state="loading" role="status">Loading map and current readings ...</p>
+          </div>
+
+          <div class="map-legend-wrap">
+            <ul class="map-legend" aria-label="Marker legend">
+              <li><svg class="legend-marker" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2 14 13H2Z" fill="#c94f00"/></svg>Rising</li>
+              <li><svg class="legend-marker" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 14 2 3h12Z" fill="#0072b2"/></svg>Falling</li>
+              <li><svg class="legend-marker" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.5" fill="#007a5e"/></svg>Stable</li>
+              <li><svg class="legend-marker" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2 14 8 8 14 2 8Z" fill="#6b6b6b" stroke="#fbf8ef" stroke-width="1"/></svg>No data or unknown</li>
+            </ul>
+            <p class="map-legend-note">Stable: 1-day change within ±5 cm.</p>
+          </div>
+
+          <div aria-live="polite">
+            <div class="map-card" data-map-card hidden></div>
+          </div>
+
+          <p class="map-attribution" data-map-attribution></p>
+
+          <details class="station-list" data-station-list hidden>
+            <summary>All stations</summary>
+            <div class="station-list-body" data-station-list-body></div>
+          </details>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell footer-inner">
+      <p>Wasserspiegel is an open project.</p>
+      <div class="footer-links">
+        <a href="https://github.com/wasserspiegelinfo/wasserspiegel">Source on GitHub</a>
+        <a href="https://api.wasserspiegel.info/api/v1/stations">API</a>
+        <a href="https://www.pegelonline.wsv.de/">Level data: PEGELONLINE</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/map.js"></script>
+</body>
+</html>

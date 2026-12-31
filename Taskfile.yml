@@ -51,6 +51,10 @@ tasks:
       - test -f _build/site/styles.css
       - test -f _build/site/main.js
       - test -f _build/site/config.js
+      - test -f _build/site/karte/index.html
+      - test -f _build/site/en/map/index.html
+      - test -f _build/site/map-data.json
+      - test -f _build/site/map.js
 
   site:dev:
     desc: Build and serve the landing page locally with the preview Worker
