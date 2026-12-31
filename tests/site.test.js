@@ -328,6 +328,12 @@ test("normalizeOverview keeps usable stations and normalizes optional fields", (
         range_status: "near_high",
       },
       {
+        id: "rhein-mannheim",
+        name: "DUPLICATE",
+        water: "RHEIN",
+        location: { latitude: 49.48, longitude: 8.45 },
+      },
+      {
         id: "no-coords",
         name: "NO COORDS",
         water: "ELBE",
@@ -664,8 +670,8 @@ function fakeDocument(lang) {
   const selectors = [
     "[data-map-region]",
     "[data-map-card]",
-    "[data-map-station-list]",
-    "[data-map-station-list-body]",
+    "[data-station-list]",
+    "[data-station-list-body]",
     "[data-map-attribution]",
     "[data-map-zoom-in]",
     "[data-map-zoom-out]",
@@ -687,7 +693,7 @@ function fakeDocument(lang) {
   for (const selector of selectors) {
     elements.set(selector, fakeElement(doc, "div"));
   }
-  const details = elements.get("[data-map-station-list]");
+  const details = elements.get("[data-station-list]");
   const summary = fakeElement(doc, "summary");
   details.children.push(summary);
   details.querySelector = (selector) => (selector === "summary" ? summary : null);
@@ -729,4 +735,12 @@ test("init shows error state on failure and retry button reloads resources", asy
   assert.equal(region.dataset.state, "loaded");
   assert.equal(elements.get("[data-map-card]").hidden, true);
   assert.ok(region.children[0].tagName === "svg");
+  assert.equal(elements.get("[data-station-list]").hidden, false);
+  assert.match(
+    elements.get("[data-station-list]").querySelector("summary").textContent,
+    /Alle Stationen \(1\)/,
+  );
+  const listBody = elements.get("[data-station-list-body]");
+  assert.equal(listBody.children[0].tagName, "div");
+  assert.ok(listBody.children[1].children.length === 1);
 });

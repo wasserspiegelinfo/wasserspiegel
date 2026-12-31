@@ -37,7 +37,6 @@ const STRINGS = {
     cardClose: "Stationskarte schließen",
     mapAria: "Karte der Pegelstände in Deutschland",
     listSummary: (count) => `Alle Stationen (${count})`,
-    listCaption: "Stationen auf der Karte",
     colStation: "Station",
     colRiver: "Gewässer",
     colLevel: "Pegel",
@@ -82,7 +81,6 @@ const STRINGS = {
     cardClose: "Close station card",
     mapAria: "Map of river levels in Germany",
     listSummary: (count) => `All stations (${count})`,
-    listCaption: "Stations on the map",
     colStation: "Station",
     colRiver: "River",
     colLevel: "Level",
@@ -155,6 +153,7 @@ export function normalizeOverview(payload) {
   }
 
   const stations = [];
+  const seenIds = new Set();
   for (const raw of payload.stations) {
     if (!raw || typeof raw !== "object") continue;
     const id = nonEmptyString(raw.id);
@@ -162,6 +161,8 @@ export function normalizeOverview(payload) {
     const latitude = finiteNumber(raw.location?.latitude);
     const longitude = finiteNumber(raw.location?.longitude);
     if (!id || !name || latitude === null || longitude === null) continue;
+    if (seenIds.has(id)) continue;
+    seenIds.add(id);
 
     stations.push({
       id,
@@ -603,8 +604,6 @@ function markerShape(doc, status) {
     ...common,
     d: "M0 -10 L10 0 L0 10 L-10 0 Z",
     fill: "#6b6b6b",
-    stroke: "#fbf8ef",
-    "stroke-width": 1.5,
   });
 }
 
@@ -643,8 +642,6 @@ function mountMap(doc, region, geometry, stations, t, handlers) {
 
   const markersGroup = svgElement(doc, "g", { class: "map-markers" });
   const markerElements = new Map();
-  const stationWorld = new Map();
-  stationWorld.clear();
   for (const station of stations) {
     const point = projection.project(station.longitude, station.latitude);
     const marker = svgElement(doc, "g", {
@@ -676,10 +673,13 @@ function mountMap(doc, region, geometry, stations, t, handlers) {
     return { x: result.x, y: result.y };
   }
 
+  const MARKER_RADIUS_PX = 6;
+  const MARKER_LOCAL_RADIUS = 10;
+
   function updateMarkerScale() {
     const ctm = svg.getScreenCTM();
-    const pxPerWorld = ctm && ctm.a > 0 ? ctm.a : 1;
-    const scale = (6 / 10) / pxPerWorld;
+    const pxPerWorld = ctm && ctm.a > 0 ? ctm.a : initialPxPerWorld;
+    const scale = (MARKER_RADIUS_PX / MARKER_LOCAL_RADIUS) / pxPerWorld;
     for (const { element: marker, point } of markerElements.values()) {
       marker.setAttribute(
         "transform",
@@ -788,6 +788,7 @@ function mountMap(doc, region, geometry, stations, t, handlers) {
     "wheel",
     (event) => {
       event.preventDefault();
+      drag = null;
       const anchor = clientToWorld(event.clientX, event.clientY);
       const factor = Math.exp(-event.deltaY * 0.0015);
       const nextZoom = clampNumber(
@@ -936,20 +937,16 @@ function buildStationList(doc, list, listBody, stations, t, onSelect) {
     const button = element(doc, "button", "station-list-button");
     button.type = "button";
     button.dataset.stationId = station.id;
+    const waterText = station.water || t.riverUnknown;
+    const levelText = formatLevel(station, t.locale, t.unavailable);
+    button.setAttribute(
+      "aria-label",
+      `${station.name}, ${waterText}, ${levelText}`,
+    );
     button.append(
       element(doc, "span", "station-list-name", station.name),
-      element(
-        doc,
-        "span",
-        "station-list-water",
-        station.water || t.riverUnknown,
-      ),
-      element(
-        doc,
-        "span",
-        "station-list-level",
-        formatLevel(station, t.locale, t.unavailable),
-      ),
+      element(doc, "span", "station-list-water", waterText),
+      element(doc, "span", "station-list-level", levelText),
     );
     button.addEventListener("click", () => onSelect(station.id));
     item.append(button);
@@ -1037,6 +1034,7 @@ export function init(doc = document, fetchImpl = fetch) {
       }
 
       region.dataset.state = "loaded";
+      setControlsEnabled(true);
       controller = mountMap(doc, region, geometry, stations, t, {
         onSelect: selectStation,
         onClear: clearSelection,
@@ -1045,8 +1043,6 @@ export function init(doc = document, fetchImpl = fetch) {
           if (zoomOut) zoomOut.disabled = viewport.zoom <= MIN_ZOOM;
         },
       });
-      setControlsEnabled(true);
-      if (zoomOut) zoomOut.disabled = true;
       buildStationList(doc, list, listBody, stations, t, selectStation);
     } catch {
       if (token !== loadToken) return;

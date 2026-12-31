@@ -47,13 +47,13 @@
           <div class="map-topline">
             <h2 id="map-panel-title">Deutschland</h2>
             <div class="map-controls" role="group" aria-label="Kartensteuerung">
-              <button class="map-control" type="button" data-map-zoom-in aria-label="Hineinzoomen">+</button>
-              <button class="map-control" type="button" data-map-zoom-out aria-label="Herauszoomen">−</button>
-              <button class="map-control" type="button" data-map-reset aria-label="Ansicht zurücksetzen">Zurücksetzen</button>
+              <button class="map-control" type="button" data-map-zoom-in aria-label="Hineinzoomen" disabled>+</button>
+              <button class="map-control" type="button" data-map-zoom-out aria-label="Herauszoomen" disabled>−</button>
+              <button class="map-control" type="button" data-map-reset aria-label="Ansicht zurücksetzen" disabled>Zurücksetzen</button>
             </div>
           </div>
 
-          <div class="map-stage" data-map-region aria-live="polite">
+          <div class="map-stage" data-map-region>
             <p class="map-status" data-map-state="loading" role="status">Karte und aktuelle Werte werden geladen ...</p>
           </div>
 
@@ -67,11 +67,13 @@
             <p class="map-legend-note">Stabil: 1-Tages-Änderung innerhalb von ±5 cm.</p>
           </div>
 
-          <div class="map-card" data-map-card hidden aria-live="polite"></div>
+          <div aria-live="polite">
+            <div class="map-card" data-map-card hidden></div>
+          </div>
 
           <p class="map-attribution" data-map-attribution></p>
 
-          <details class="station-list" data-station-list>
+          <details class="station-list" data-station-list hidden>
             <summary>Alle Stationen</summary>
             <div class="station-list-body" data-station-list-body></div>
           </details>
