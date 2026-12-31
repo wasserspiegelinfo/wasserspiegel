@@ -16,7 +16,7 @@
 ## 3. Integration and rollout verification
 
 - [x] 3.1 Run `task worker:test`, `task site:test`, `task site:build`, and `task test`, and verify `git diff` touches only the website repo files described in the proposal; verify no new dependencies and no API/plugin/map changes were introduced.
-- [ ] 3.2 During rollout, deploy the Worker first and verify on the custom domain that `/api/preview` and `/api/preview?station=rhein-mannheim` return reduced JSON (not HTML) and a different selected station returns its own data; then deploy Pages and verify preview selection end to end. Roll back Pages first, then the Worker if needed.
+- [x] 3.2 During rollout, deploy the Worker first and verify on the custom domain that `/api/preview` and `/api/preview?station=rhein-mannheim` return reduced JSON (not HTML) and a different selected station returns its own data; then deploy Pages and verify preview selection end to end. Roll back Pages first, then the Worker if needed.
 
 ## Workflow follow-up
 
