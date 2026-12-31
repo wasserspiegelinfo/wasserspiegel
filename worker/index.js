@@ -152,9 +152,19 @@ export async function handlePreview(request, deps = {}) {
       signal: controller.signal,
     });
     if (upstream.status === 404) {
+      try {
+        await upstream.body?.cancel?.();
+      } catch {
+        // Ignoring a body cancel failure must not change the error response.
+      }
       return errorResponse(404, "station_not_found");
     }
     if (!upstream.ok) {
+      try {
+        await upstream.body?.cancel?.();
+      } catch {
+        // Ignoring a body cancel failure must not change the error response.
+      }
       return errorResponse(502, "upstream_unavailable");
     }
     payload = await upstream.json();

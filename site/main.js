@@ -6,6 +6,8 @@ export const PREVIEW_API_URL = "/api/preview";
 export const SEARCH_MIN_LENGTH = 2;
 export const SEARCH_LIMIT = 20;
 export const SEARCH_DEBOUNCE_MS = 250;
+const MAX_STATION_ID_LENGTH = 64;
+const STATION_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const PLACEHOLDER_TOKEN = /\b(todo|tbd|placeholder|replace[-_ ]?me)\b/i;
 const PLACEHOLDER_HOSTS = new Set([
@@ -97,6 +99,15 @@ export function buildStationSearchUrl(query) {
   return `${STATIONS_API_URL}?${params.toString()}`;
 }
 
+function validStationId(value) {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= MAX_STATION_ID_LENGTH &&
+    STATION_ID_PATTERN.test(value)
+  );
+}
+
 export function reduceStationSearchResults(payload) {
   if (
     !payload ||
@@ -110,7 +121,7 @@ export function reduceStationSearchResults(payload) {
     const id = nonEmptyString(raw.id);
     const name = nonEmptyString(raw.name);
     const water = nonEmptyString(raw.water);
-    if (!id || !name || !water) return [];
+    if (!validStationId(id) || !name || !water) return [];
     return [{ id, name, water, km: finiteNumber(raw.location?.km) }];
   });
 }
@@ -605,7 +616,8 @@ export async function loadPreview(
   doc = document,
   fetchImpl = fetch,
   stationId = null,
-  token = { current: true },
+  token = { current: true, controller: null },
+  onRetry = null,
 ) {
   const region = doc.querySelector("[data-preview-region]");
   if (!region) return;
@@ -615,12 +627,14 @@ export async function loadPreview(
   const url = stationId
     ? `${PREVIEW_API_URL}?station=${encodeURIComponent(stationId)}`
     : PREVIEW_API_URL;
+  const requestOptions = {
+    headers: { accept: "application/json" },
+    cache: "no-store",
+  };
+  if (token.controller?.signal) requestOptions.signal = token.controller.signal;
 
   try {
-    const response = await fetchImpl(url, {
-      headers: { accept: "application/json" },
-      cache: "no-store",
-    });
+    const response = await fetchImpl(url, requestOptions);
     if (!token.current) return;
     if (!response.ok) throw new Error(`Preview request failed with ${response.status}`);
 
@@ -638,6 +652,7 @@ export async function loadPreview(
     if (!token.current) return;
     renderError(doc, region, t, () => {
       if (!token.current) return;
+      if (onRetry) return onRetry();
       return loadPreview(doc, fetchImpl, stationId, token);
     });
   }
@@ -654,7 +669,7 @@ export function initPreview(doc = document, fetchImpl = fetch, options = {}) {
   const wrap = doc.querySelector("[data-station-search-wrap]");
 
   let selectedStationId = null;
-  let previewToken = { current: true };
+  let previewToken = { current: true, controller: null };
   let searchToken = 0;
   let searchTimer = null;
   let searchController = null;
@@ -667,15 +682,7 @@ export function initPreview(doc = document, fetchImpl = fetch, options = {}) {
     if (statusNode) statusNode.textContent = message || "";
   }
 
-  function closeResults({ clearStatus = true } = {}) {
-    if (searchTimer) {
-      clearTimeout(searchTimer);
-      searchTimer = null;
-    }
-    if (searchController) {
-      searchController.abort?.();
-      searchController = null;
-    }
+  function resetResultList() {
     results = [];
     activeIndex = -1;
     optionNodes = [];
@@ -687,6 +694,18 @@ export function initPreview(doc = document, fetchImpl = fetch, options = {}) {
       input.setAttribute("aria-expanded", "false");
       removeAttribute(input, "aria-activedescendant");
     }
+  }
+
+  function closeResults({ clearStatus = true } = {}) {
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+    }
+    if (searchController) {
+      searchController.abort?.();
+      searchController = null;
+    }
+    resetResultList();
     if (clearStatus) setStatus("");
   }
 
@@ -715,15 +734,18 @@ export function initPreview(doc = document, fetchImpl = fetch, options = {}) {
 
   function startPreview(stationId) {
     previewToken.current = false;
-    const token = { current: true };
+    previewToken.controller?.abort?.();
+    const controller =
+      typeof AbortController === "function" ? new AbortController() : null;
+    const token = { current: true, controller };
     previewToken = token;
-    return loadPreview(doc, fetchImpl, stationId, token);
+    return loadPreview(doc, fetchImpl, stationId, token, () => startPreview(stationId));
   }
 
   function selectStation(station) {
-    if (!station) return;
+    if (!station || !validStationId(station.id)) return;
     if (input) input.value = `${station.name} · ${station.water}`;
-    closeResults();
+    cancelSearch();
     selectedStationId = station.id;
     return startPreview(station.id);
   }
@@ -735,11 +757,7 @@ export function initPreview(doc = document, fetchImpl = fetch, options = {}) {
     if (!list) return;
     list.replaceChildren();
     if (stations.length === 0) {
-      list.hidden = true;
-      if (input) {
-        input.setAttribute("aria-expanded", "false");
-        removeAttribute(input, "aria-activedescendant");
-      }
+      resetResultList();
       setStatus(t.stationSearchNoResults);
       return;
     }
@@ -750,7 +768,6 @@ export function initPreview(doc = document, fetchImpl = fetch, options = {}) {
       const option = element(doc, "li", "preview-search-option");
       option.setAttribute("role", "option");
       option.setAttribute("id", `station-search-option-${index}`);
-      option.id = `station-search-option-${index}`;
       option.setAttribute("aria-selected", "false");
       option.dataset.stationId = station.id;
       const metaText =
@@ -784,19 +801,9 @@ export function initPreview(doc = document, fetchImpl = fetch, options = {}) {
       const stations = reduceStationSearchResults(payload);
       if (!stations) throw new Error("Invalid station search data");
       renderSearchResults(stations);
-    } catch (error) {
-      if (token !== searchToken || error?.name === "AbortError") return;
-      results = [];
-      activeIndex = -1;
-      optionNodes = [];
-      if (list) {
-        list.hidden = true;
-        list.replaceChildren();
-      }
-      if (input) {
-        input.setAttribute("aria-expanded", "false");
-        removeAttribute(input, "aria-activedescendant");
-      }
+    } catch {
+      if (token !== searchToken) return;
+      resetResultList();
       setStatus(t.stationSearchError);
     } finally {
       if (searchController === controller) searchController = null;
@@ -863,6 +870,9 @@ export function initPreview(doc = document, fetchImpl = fetch, options = {}) {
       cancelSearch();
     });
     doc.addEventListener("pointerup", () => {
+      pointerInsideWrap = false;
+    });
+    doc.addEventListener("pointercancel", () => {
       pointerInsideWrap = false;
     });
   }

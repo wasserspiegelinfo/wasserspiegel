@@ -788,6 +788,7 @@ test("station search helpers build URLs, gate short queries, and reduce results"
         { id: "rhein-koln", name: "KÖLN", water: "RHEIN", location: { km: 688 } },
         { id: "ostsee-prerow", name: "PREROW", water: "OSTSEE", location: { km: null } },
         { id: "", name: "NOPE", water: "RHEIN" },
+        { id: "RHEIN-KOLN", name: "NOPE", water: "RHEIN" },
         { id: "no-water", name: "NOPE" },
         null,
         { id: "ok", name: " OK ", water: " W " },
@@ -1186,6 +1187,19 @@ test("stale searches, Escape, focusout, and outside pointerdown do not reopen re
   );
   await flushAsync();
   assert.equal(list.hidden, true);
+
+  input.value = "bonn";
+  input.dispatch("input");
+  wrap.dispatch("pointerdown");
+  wrap.dispatch("focusout", { relatedTarget: null });
+  doc.dispatch("pointercancel");
+  wrap.dispatch("focusout", { relatedTarget: null });
+  pendingSearches.get("bonn").resolve(
+    jsonResponse(searchPayload([{ id: "rhein-bonn", name: "BONN", water: "RHEIN", location: { km: 650 } }])),
+  );
+  await flushAsync();
+  assert.equal(list.hidden, true);
+  assert.equal(status.textContent, "");
 });
 
 test("preview retry keeps the selected station and empty responses render empty state", async () => {

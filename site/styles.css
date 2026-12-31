@@ -198,10 +198,10 @@ h1 {
   padding: 8px 10px;
   color: var(--ink);
   background: var(--paper);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--ink);
   border-radius: 2px;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 .preview-search-input:focus-visible {
@@ -242,6 +242,11 @@ h1 {
   background: var(--panel);
 }
 
+.preview-search-option.is-active,
+.preview-search-option[aria-selected="true"] {
+  box-shadow: inset 3px 0 0 var(--rust);
+}
+
 .preview-search-option-name {
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -255,11 +260,14 @@ h1 {
 }
 
 .preview-search-status {
-  min-height: 1.2em;
   margin: 4px 0 0;
   color: var(--muted);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
+}
+
+.preview-search-status:empty {
+  display: none;
 }
 
 .preview-frame {
