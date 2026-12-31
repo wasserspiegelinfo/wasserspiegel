@@ -46,7 +46,12 @@
         <section class="preview-panel" id="vorschau" aria-labelledby="preview-title">
           <div class="preview-topline">
             <h2 id="preview-title">TRMNL-Vorschau</h2>
-            <p class="preview-meta">Rhein bei Mannheim</p>
+            <div class="preview-search" data-station-search-wrap>
+              <label class="visually-hidden" for="station-search">Stadt oder Station suchen</label>
+              <input class="preview-search-input" id="station-search" type="search" role="combobox" aria-expanded="false" aria-controls="station-search-list" aria-autocomplete="list" autocomplete="off" placeholder="Stadt oder Station suchen" data-station-search>
+              <ul class="preview-search-results" id="station-search-list" role="listbox" aria-label="Stationsvorschläge" hidden data-station-search-results></ul>
+              <p class="preview-search-status" role="status" aria-live="polite" data-station-search-status></p>
+            </div>
           </div>
           <div class="preview-frame">
             <div class="gauge" data-gauge hidden aria-hidden="true">

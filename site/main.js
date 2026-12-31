@@ -1,5 +1,14 @@
 import { STORE_LINKS } from "./config.js";
 
+export const STATIONS_API_URL =
+  "https://api.wasserspiegel.info/api/v1/stations";
+export const PREVIEW_API_URL = "/api/preview";
+export const SEARCH_MIN_LENGTH = 2;
+export const SEARCH_LIMIT = 20;
+export const SEARCH_DEBOUNCE_MS = 250;
+const MAX_STATION_ID_LENGTH = 64;
+const STATION_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 const PLACEHOLDER_TOKEN = /\b(todo|tbd|placeholder|replace[-_ ]?me)\b/i;
 const PLACEHOLDER_HOSTS = new Set([
   "example.com",
@@ -19,6 +28,9 @@ const STRINGS = {
     noHistory: "Für die letzten zehn Tage liegt kein Verlauf vor.",
     notAvailable: "nicht verfügbar",
     kmFromSource: "km ab Quelle",
+    stationSearchLoading: "Stationen werden gesucht ...",
+    stationSearchNoResults: "Keine passenden Stationen gefunden.",
+    stationSearchError: "Die Stationssuche ist fehlgeschlagen. Bitte erneut versuchen.",
     currentLevel: "Aktueller Pegel",
     change1d: "1-Tag-Änderung",
     change3d: "3-Tage-Änderung",
@@ -42,6 +54,9 @@ const STRINGS = {
     noHistory: "There is no history for the last ten days.",
     notAvailable: "not available",
     kmFromSource: "km from source",
+    stationSearchLoading: "Searching stations ...",
+    stationSearchNoResults: "No matching stations found.",
+    stationSearchError: "Station search failed. Please try again.",
     currentLevel: "Current level",
     change1d: "1-day change",
     change3d: "3-day change",
@@ -56,6 +71,60 @@ const STRINGS = {
     tableValue: (unit) => `Level (${unit})`,
   },
 };
+
+function finiteNumber(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function nonEmptyString(value) {
+  return typeof value === "string" && value.trim().length > 0
+    ? value.trim()
+    : null;
+}
+
+export function normalizeStationQuery(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export function shouldSearchStations(value) {
+  return Array.from(normalizeStationQuery(value)).length >= SEARCH_MIN_LENGTH;
+}
+
+export function buildStationSearchUrl(query) {
+  const params = new URLSearchParams({
+    collectable: "true",
+    q: normalizeStationQuery(query),
+    limit: String(SEARCH_LIMIT),
+  });
+  return `${STATIONS_API_URL}?${params.toString()}`;
+}
+
+function validStationId(value) {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= MAX_STATION_ID_LENGTH &&
+    STATION_ID_PATTERN.test(value)
+  );
+}
+
+export function reduceStationSearchResults(payload) {
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    !Array.isArray(payload.stations)
+  ) {
+    return null;
+  }
+  return payload.stations.flatMap((raw) => {
+    if (!raw || typeof raw !== "object") return [];
+    const id = nonEmptyString(raw.id);
+    const name = nonEmptyString(raw.name);
+    const water = nonEmptyString(raw.water);
+    if (!validStationId(id) || !name || !water) return [];
+    return [{ id, name, water, km: finiteNumber(raw.location?.km) }];
+  });
+}
 
 export function getStoreLinkState(value) {
   if (typeof value !== "string") return { kind: "coming-soon" };
@@ -181,8 +250,8 @@ function isValidPreviewData(data) {
     !station ||
     typeof station.name !== "string" ||
     typeof station.water !== "string" ||
-    typeof station.km !== "number" ||
-    !Number.isFinite(station.km)
+    (station.km !== null &&
+      (typeof station.km !== "number" || !Number.isFinite(station.km)))
   ) {
     return false;
   }
@@ -260,13 +329,17 @@ function stationHeader(doc, data, locale, t) {
   header.append(
     element(doc, "span", "preview-name", data.station.name),
     element(doc, "span", "preview-water", data.station.water),
-    element(
-      doc,
-      "span",
-      "preview-meta",
-      `${formatNumber(data.station.km, locale)} ${t.kmFromSource}`,
-    ),
   );
+  if (typeof data.station.km === "number" && Number.isFinite(data.station.km)) {
+    header.append(
+      element(
+        doc,
+        "span",
+        "preview-meta",
+        `${formatNumber(data.station.km, locale)} ${t.kmFromSource}`,
+      ),
+    );
+  }
   return header;
 }
 
@@ -530,21 +603,43 @@ function renderPopulated(doc, region, data, locale, t) {
   updateGauge(doc, data, locale);
 }
 
-export async function loadPreview(doc = document, fetchImpl = fetch) {
+function removeAttribute(node, name) {
+  if (!node) return;
+  if (typeof node.removeAttribute === "function") {
+    node.removeAttribute(name);
+  } else {
+    node.setAttribute(name, "");
+  }
+}
+
+export async function loadPreview(
+  doc = document,
+  fetchImpl = fetch,
+  stationId = null,
+  token = { current: true, controller: null },
+  onRetry = null,
+) {
   const region = doc.querySelector("[data-preview-region]");
   if (!region) return;
 
   const t = translationsFor(doc);
   renderLoading(doc, region, t);
+  const url = stationId
+    ? `${PREVIEW_API_URL}?station=${encodeURIComponent(stationId)}`
+    : PREVIEW_API_URL;
+  const requestOptions = {
+    headers: { accept: "application/json" },
+    cache: "no-store",
+  };
+  if (token.controller?.signal) requestOptions.signal = token.controller.signal;
 
   try {
-    const response = await fetchImpl("/api/preview", {
-      headers: { accept: "application/json" },
-      cache: "no-store",
-    });
+    const response = await fetchImpl(url, requestOptions);
+    if (!token.current) return;
     if (!response.ok) throw new Error(`Preview request failed with ${response.status}`);
 
     const data = await response.json();
+    if (!token.current) return;
     if (!isValidPreviewData(data)) throw new Error("Invalid preview data");
 
     if (!data.latest) {
@@ -554,15 +649,246 @@ export async function loadPreview(doc = document, fetchImpl = fetch) {
 
     renderPopulated(doc, region, data, t.locale, t);
   } catch {
+    if (!token.current) return;
     renderError(doc, region, t, () => {
-      loadPreview(doc, fetchImpl);
+      if (!token.current) return;
+      if (onRetry) return onRetry();
+      return loadPreview(doc, fetchImpl, stationId, token);
     });
   }
 }
 
-export function init(doc = document) {
+export function initPreview(doc = document, fetchImpl = fetch, options = {}) {
+  const region = doc.querySelector("[data-preview-region]");
+  if (!region) return;
+  const t = translationsFor(doc);
+  const debounceMs = options.debounceMs ?? SEARCH_DEBOUNCE_MS;
+  const input = doc.querySelector("[data-station-search]");
+  const list = doc.querySelector("[data-station-search-results]");
+  const statusNode = doc.querySelector("[data-station-search-status]");
+  const wrap = doc.querySelector("[data-station-search-wrap]");
+
+  let selectedStationId = null;
+  let previewToken = { current: true, controller: null };
+  let searchToken = 0;
+  let searchTimer = null;
+  let searchController = null;
+  let results = [];
+  let activeIndex = -1;
+  let optionNodes = [];
+  let pointerInsideWrap = false;
+
+  function setStatus(message) {
+    if (statusNode) statusNode.textContent = message || "";
+  }
+
+  function resetResultList() {
+    results = [];
+    activeIndex = -1;
+    optionNodes = [];
+    if (list) {
+      list.hidden = true;
+      list.replaceChildren();
+    }
+    if (input) {
+      input.setAttribute("aria-expanded", "false");
+      removeAttribute(input, "aria-activedescendant");
+    }
+  }
+
+  function closeResults({ clearStatus = true } = {}) {
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+    }
+    if (searchController) {
+      searchController.abort?.();
+      searchController = null;
+    }
+    resetResultList();
+    if (clearStatus) setStatus("");
+  }
+
+  function cancelSearch(closingOptions) {
+    searchToken += 1;
+    closeResults(closingOptions);
+    return searchToken;
+  }
+
+  function setActive(index) {
+    activeIndex = index;
+    optionNodes.forEach((node, optionIndex) => {
+      const selected = optionIndex === activeIndex;
+      node.setAttribute("aria-selected", selected ? "true" : "false");
+      if (typeof node.classList?.toggle === "function") {
+        node.classList.toggle("is-active", selected);
+      }
+    });
+    if (!input) return;
+    if (activeIndex >= 0 && optionNodes[activeIndex]) {
+      input.setAttribute("aria-activedescendant", optionNodes[activeIndex].id);
+    } else {
+      removeAttribute(input, "aria-activedescendant");
+    }
+  }
+
+  function startPreview(stationId) {
+    previewToken.current = false;
+    previewToken.controller?.abort?.();
+    const controller =
+      typeof AbortController === "function" ? new AbortController() : null;
+    const token = { current: true, controller };
+    previewToken = token;
+    return loadPreview(doc, fetchImpl, stationId, token, () => startPreview(stationId));
+  }
+
+  function selectStation(station) {
+    if (!station || !validStationId(station.id)) return;
+    if (input) input.value = `${station.name} · ${station.water}`;
+    cancelSearch();
+    selectedStationId = station.id;
+    return startPreview(station.id);
+  }
+
+  function renderSearchResults(stations) {
+    results = stations;
+    activeIndex = -1;
+    optionNodes = [];
+    if (!list) return;
+    list.replaceChildren();
+    if (stations.length === 0) {
+      resetResultList();
+      setStatus(t.stationSearchNoResults);
+      return;
+    }
+    list.hidden = false;
+    if (input) input.setAttribute("aria-expanded", "true");
+    setStatus("");
+    for (const [index, station] of stations.entries()) {
+      const option = element(doc, "li", "preview-search-option");
+      option.setAttribute("role", "option");
+      option.setAttribute("id", `station-search-option-${index}`);
+      option.setAttribute("aria-selected", "false");
+      option.dataset.stationId = station.id;
+      const metaText =
+        station.km === null
+          ? station.water
+          : `${station.water} · ${formatNumber(station.km, t.locale)} ${t.kmFromSource}`;
+      option.append(
+        element(doc, "span", "preview-search-option-name", station.name),
+        element(doc, "span", "preview-search-option-meta", metaText),
+      );
+      option.addEventListener("mousedown", (event) => event.preventDefault?.());
+      option.addEventListener("click", () => selectStation(station));
+      list.append(option);
+      optionNodes.push(option);
+    }
+  }
+
+  async function runSearch(query, token) {
+    const controller =
+      typeof AbortController === "function" ? new AbortController() : null;
+    searchController = controller;
+    try {
+      const response = await fetchImpl(buildStationSearchUrl(query), {
+        headers: { accept: "application/json" },
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+      if (token !== searchToken) return;
+      if (!response.ok) throw new Error(`Station search failed with ${response.status}`);
+      const payload = await response.json();
+      if (token !== searchToken) return;
+      const stations = reduceStationSearchResults(payload);
+      if (!stations) throw new Error("Invalid station search data");
+      renderSearchResults(stations);
+    } catch {
+      if (token !== searchToken) return;
+      resetResultList();
+      setStatus(t.stationSearchError);
+    } finally {
+      if (searchController === controller) searchController = null;
+    }
+  }
+
+  function scheduleSearch(rawValue) {
+    const query = normalizeStationQuery(rawValue);
+    if (!shouldSearchStations(query)) {
+      cancelSearch();
+      return undefined;
+    }
+    const token = cancelSearch({ clearStatus: false });
+    setStatus(t.stationSearchLoading);
+    if (debounceMs > 0) {
+      searchTimer = setTimeout(() => {
+        searchTimer = null;
+        if (token === searchToken) runSearch(query, token);
+      }, debounceMs);
+      return undefined;
+    }
+    return runSearch(query, token);
+  }
+
+  if (input) {
+    input.addEventListener("input", () => {
+      scheduleSearch(input.value ?? "");
+    });
+    input.addEventListener("keydown", (event) => {
+      const key = event.key;
+      if (key === "ArrowDown" && results.length > 0) {
+        event.preventDefault?.();
+        setActive(activeIndex < results.length - 1 ? activeIndex + 1 : 0);
+      } else if (key === "ArrowUp" && results.length > 0) {
+        event.preventDefault?.();
+        setActive(activeIndex > 0 ? activeIndex - 1 : results.length - 1);
+      } else if (key === "Enter" && activeIndex >= 0 && results[activeIndex]) {
+        event.preventDefault?.();
+        selectStation(results[activeIndex]);
+      } else if (key === "Escape") {
+        if (results.length > 0 || searchTimer || searchController || activeIndex >= 0) {
+          event.preventDefault?.();
+        }
+        cancelSearch();
+      }
+    });
+  }
+  if (wrap) {
+    wrap.addEventListener("pointerdown", () => {
+      pointerInsideWrap = true;
+    });
+    wrap.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (next && typeof wrap.contains === "function" && wrap.contains(next)) return;
+      if (pointerInsideWrap) return;
+      cancelSearch();
+    });
+  }
+  if (typeof doc.addEventListener === "function") {
+    doc.addEventListener("pointerdown", (event) => {
+      const target = event.target;
+      if (wrap && typeof wrap.contains === "function" && target && wrap.contains(target)) return;
+      pointerInsideWrap = false;
+      cancelSearch();
+    });
+    doc.addEventListener("pointerup", () => {
+      pointerInsideWrap = false;
+    });
+    doc.addEventListener("pointercancel", () => {
+      pointerInsideWrap = false;
+    });
+  }
+
+  startPreview(null);
+  return {
+    search: scheduleSearch,
+    selectStation,
+    cancelSearch,
+    reload: () => startPreview(selectedStationId),
+  };
+}
+
+export function init(doc = document, fetchImpl = fetch) {
   configureStoreLinks(doc);
-  loadPreview(doc);
+  initPreview(doc, fetchImpl);
 }
 
 if (typeof document !== "undefined") {
